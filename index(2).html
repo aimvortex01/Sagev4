@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nomen Audio — NekoDJ Auto Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    :root {
+      --bg: #08060f;
+      --surface: #110d1d;
+      --surface2: #181329;
+      --surface3: #201938;
+      --border: #261f3f;
+      --border2: #3a2f60;
+      --text: #f1edff;
+      --dim: #a59bc6;
+      --accent: #8f6ff7;
+      --accent-hi: #c4b3ff;
+      --accent-press: #a78bfa;
+      --accent-deep: #4a3d7a;
+      --ink: #08060f;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --head: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(143, 111, 247, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 88% 12%, rgba(74, 61, 122, 0.22), transparent 65%);
+    }
+
+    h1, h2, h3 { font-family: var(--head); letter-spacing: -0.025em; }
+    .font-mono { font-family: var(--mono); }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+    input, select { font: inherit; color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header (mobile-safe single/clean wrap) */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 6, 15, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 62px;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--head);
+      font-weight: 700;
+      font-size: 16.5px;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .brand-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border2);
+      box-shadow: 0 0 16px rgba(143, 111, 247, 0.35);
+    }
+    .brand .dot { color: var(--accent); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface2); border-color: var(--border2); }
+    .pill-count {
+      background: var(--accent-deep);
+      color: var(--accent-hi);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+    .status-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .device-pill .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* Hero */
+    section.hero { padding: 48px 0 38px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(143, 111, 247, 0.14);
+      border: 1px solid rgba(143, 111, 247, 0.35);
+      color: var(--accent-hi);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5.2vw, 66px);
+      line-height: 1.03;
+      font-weight: 700;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 10%, #c4b3ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--dim);
+      font-size: 15.5px;
+      max-width: 530px;
+      margin-bottom: 24px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 21px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #744ee8);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 8px 26px rgba(143, 111, 247, 0.34);
+      transition: transform 0.14s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; filter: none; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 19px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover { background: var(--surface2); border-color: var(--accent); }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .hl-item strong {
+      display: block;
+      font-family: var(--head);
+      font-size: 14.5px;
+      margin-bottom: 2px;
+    }
+    .hl-item span { display: block; font-size: 12px; color: var(--dim); }
+
+    /* NekoDJ Console */
+    .console-card {
+      background: linear-gradient(165deg, var(--surface2), var(--surface));
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(196, 179, 255, 0.12);
+    }
+    .console-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .console-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent-hi);
+    }
+    .console-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+    .console-preset-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      color: var(--dim);
+      transition: all 0.14s;
+    }
+    .console-preset-btn.active,
+    .console-preset-btn:hover {
+      background: rgba(143, 111, 247, 0.24);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .console-track-name {
+      font-size: 12.5px;
+      color: var(--dim);
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .console-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .metric-box {
+      background: rgba(8, 6, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+    }
+    .metric-box .m-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-bottom: 5px;
+    }
+    .metric-box .m-val {
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .metric-box.accent .m-val { color: var(--accent-hi); }
+    .console-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(8, 6, 15, 0.5);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .console-bar {
+      flex: 1;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent-deep));
+      min-height: 4px;
+      transition: height 0.14s ease;
+    }
+    .console-engine {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      flex-wrap: wrap;
+    }
+
+    /* Workspace */
+    section#workspace { padding: 18px 0 56px; }
+    .ws-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .ws-title-group h2 { font-size: 28px; line-height: 1.15; }
+    .ws-subtitle { font-size: 13.5px; color: var(--dim); margin-top: 3px; }
+    .ws-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .batch-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .batch-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .field-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+    .select-ctrl {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .select-ctrl:focus { border-color: var(--accent); }
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-btn:hover { background: var(--surface3); border-color: var(--accent); }
+    .chip-btn.active { background: rgba(143, 111, 247, 0.22); border-color: var(--accent); color: var(--accent-hi); }
+    .chip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Batch Progress */
+    .batch-progress {
+      display: none;
+      background: linear-gradient(135deg, rgba(143, 111, 247, 0.14), rgba(17, 13, 29, 0.95));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 15px 17px;
+      margin-bottom: 15px;
+    }
+    .batch-progress.visible { display: block; }
+    .bp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .bp-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .bp-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(8, 6, 15, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border2);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(24, 19, 41, 0.75), rgba(17, 13, 29, 0.9));
+      padding: 32px 18px;
+      text-align: center;
+      transition: border-color 0.18s, background 0.18s;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent-hi);
+      background: rgba(143, 111, 247, 0.14);
+    }
+    .dropzone-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      margin: 0 auto 12px;
+      background: rgba(143, 111, 247, 0.16);
+      border: 1px solid rgba(143, 111, 247, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-hi);
+    }
+    .dropzone h3 { font-size: 18px; margin-bottom: 5px; }
+    .dropzone p { color: var(--dim); font-size: 13.5px; margin-bottom: 14px; }
+    .format-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .fmt-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+    .dropzone-sub-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+
+    /* Track Card — Exact NekoDJ Structure */
+    .track-list { display: flex; flex-direction: column; gap: 12px; }
+    .job {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      transition: border-color 0.16s;
+    }
+    .job:hover { border-color: var(--border2); }
+    .job.busy { border-color: var(--accent); }
+    .job.done { border-color: rgba(52, 211, 153, 0.45); }
+    .job.failed { border-color: rgba(248, 113, 113, 0.55); }
+
+    .job-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+    .play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(143, 111, 247, 0.2);
+      border: 1px solid rgba(143, 111, 247, 0.4);
+      color: var(--accent-hi);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .play-btn:hover { background: rgba(143, 111, 247, 0.34); }
+    .job-id { min-width: 0; flex: 1; }
+    .job-name {
+      font-weight: 600;
+      font-size: 14.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .job-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+    .job-state {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface3);
+      color: var(--accent-hi);
+      white-space: nowrap;
+    }
+    .job.done .job-state { background: var(--green-bg); color: var(--green); }
+    .job.failed .job-state { background: var(--red-bg); color: var(--red); }
+    .x-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: var(--dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .x-btn:hover { background: var(--surface3); color: var(--red); }
+
+    .stage-warn {
+      background: var(--amber-bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* Waveform bar */
+    .wave-bar {
+      width: 100%;
+      height: 32px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 11px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .wave-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: rgba(143, 111, 247, 0.28);
+      pointer-events: none;
+    }
+    .wave-meta {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    /* Stage Controls (Exact NekoDJ LINKED / MANUAL / VOLUME / FMT) */
+    .stage-ctls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      color: var(--dim);
+    }
+    .seg button.on {
+      background: var(--accent);
+      color: #fff;
+    }
+    .slider-field {
+      flex: 1;
+      min-width: 170px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .slider-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      margin-bottom: 5px;
+    }
+    .slider-field-head b { color: var(--text); }
+    .slider-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .val-box {
+      background: rgba(8, 6, 15, 0.7);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 110px;
+      cursor: pointer;
+    }
+    .val-box:hover { border-color: var(--accent); }
+    .val-box span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+    }
+    .val-box b {
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--accent-hi);
+    }
+
+    .job-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .job.busy .job-bar { display: block; }
+    .job-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.15s ease;
+    }
+
+    .job-result {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .job-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .btn-sm.accent { background: var(--accent); color: #fff; }
+    .btn-sm.accent:hover { filter: brightness(1.1); }
+    .btn-sm.green { background: rgba(52, 211, 153, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    .btn-sm.green:hover { background: rgba(52, 211, 153, 0.28); }
+    .btn-sm.ghost { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm.ghost:hover { border-color: var(--border2); background: var(--surface3); }
+    .btn-sm.danger { background: transparent; border: 1px solid var(--border); color: var(--dim); }
+    .btn-sm.danger:hover { border-color: var(--red); color: var(--red); }
+
+    .job-err {
+      color: var(--red);
+      font-size: 12.5px;
+      margin-top: 8px;
+      font-family: var(--mono);
+    }
+
+    /* Compact View for 70-90 tracks */
+    .track-list.compact .wave-bar,
+    .track-list.compact .stage-ctls { display: none; }
+    .track-list.compact .job { padding: 11px 14px; }
+    .track-list.compact .job-top { margin-bottom: 4px; }
+    .track-list.compact .job-result { margin-top: 6px; padding-top: 8px; }
+
+    /* How It Works */
+    section#how { padding: 38px 0 60px; border-top: 1px solid var(--border); }
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--accent-hi);
+      margin-bottom: 6px;
+    }
+    .section-head h2 { font-size: clamp(24px, 3.6vw, 34px); margin-bottom: 20px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .step-num { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--accent-hi); margin-bottom: 10px; }
+    .step-card h3 { font-size: 18px; margin-bottom: 7px; }
+    .step-card p { font-size: 13.5px; color: var(--dim); }
+
+    /* Footer */
+    footer.footer { border-top: 1px solid var(--border); padding: 24px 0 34px; color: var(--dim); font-size: 13px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .footer-links { display: flex; align-items: center; gap: 12px; }
+    .footer-links a:hover { color: var(--accent-hi); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 4, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .modal-head h3 { font-size: 20px; }
+    .modal-desc { font-size: 13px; color: var(--dim); margin-bottom: 14px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-bottom: 5px;
+    }
+    .input-ctrl {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input-ctrl:focus { border-color: var(--accent); }
+    .rbx-steps {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+    .rbx-steps strong { color: var(--text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+    .hist-list { display: flex; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; }
+    .hist-row {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hist-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .hist-meta { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface3);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .steps-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .device-pill { display: none; }
+      .brand { font-size: 14.5px; gap: 7px; }
+      .brand-avatar { width: 28px; height: 28px; }
+      .nav-btn { padding: 6px 9px; font-size: 11.5px; }
+      .highlights { grid-template-columns: 1fr; }
+      .console-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .metric-box .m-val { font-size: 17px; }
+    }
+  
+    .safe-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
+    .safe-pill.ok{background:rgba(34,197,94,.14);color:var(--green);border:1px solid rgba(34,197,94,.32)}
+    .safe-pill.fixed{background:rgba(245,158,11,.16);color:var(--amber);border:1px solid rgba(245,158,11,.38)}
+    .safe-export-line{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .safe-export-line b{color:var(--text);font-weight:600}
+  </style>
+</head>
+<body id="top">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="data:image/png;base64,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" alt="NOMEN.AUDIO" class="brand-avatar" />
+        <span>NOMEN<span class="dot">.</span>AUDIO</span>
+      </a>
+      <div class="nav-actions">
+        <button id="histBtn" class="nav-btn" type="button">
+          <span>History</span>
+          <span id="histCount" class="pill-count">0</span>
+        </button>
+        <button id="rbxBtn" class="nav-btn" type="button">
+          <span id="rbxDot" class="status-dot"></span>
+          <span>Roblox setup</span>
+        </button>
+        <div class="device-pill">
+          <span class="live-dot"></span>
+          <span>Runs on your device</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">V3 AUDIO CONVERTER · EXACT NEKODJ MATH</div>
+          <h1>Drop a song. Get it NekoDJ ready.</h1>
+          <p class="hero-sub">
+            Exact Nomen Audio math (<span class="font-mono" style="color:var(--accent-hi)">LIMIT = 415s</span>, Linked &amp; Manual modes,
+            <span class="font-mono" style="color:var(--accent-hi)">-12 to +40 st</span>, Volume 25–300%) powered by a fast parallel Web Audio engine built for 10–90+ songs at once.
+          </p>
+          <div class="hero-ctas">
+            <button id="heroChooseBtn" class="btn-primary" type="button">Choose audio files</button>
+            <a href="#how" class="btn-secondary">How it works</a>
+          </div>
+          <div class="highlights">
+            <div class="hl-item">
+              <strong>No upload</strong>
+              <span>Songs never leave your device</span>
+            </div>
+            <div class="hl-item">
+              <strong>Under 7:00 (415s)</strong>
+              <span>Long tracks auto-set to fit</span>
+            </div>
+            <div class="hl-item">
+              <strong>Turbo Batch</strong>
+              <span>Zero RAM lag on 70–90 songs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="console-card" aria-label="NekoDJ Console">
+          <div class="console-top">
+            <div class="console-label">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+              NEKODJ CONSOLE
+            </div>
+            <div class="console-presets" title="Sets default shift for new & current tracks">
+              <button type="button" class="console-preset-btn active" data-console-shift="4">+4.0 st</button>
+              <button type="button" class="console-preset-btn" data-console-shift="5">+5.0 st</button>
+              <button type="button" class="console-preset-btn" data-console-shift="6">+6.0 st</button>
+              <button type="button" class="console-preset-btn" data-console-shift="7">+7.0 st</button>
+            </div>
+          </div>
+          <div id="consoleTrackName" class="console-track-name">Default NekoDJ shift: +4.0 st · synced with all new tracks</div>
+          <div class="console-metrics">
+            <div class="metric-box accent">
+              <div class="m-label">EFFECTSPEED</div>
+              <div id="consoleEffectSpeed" class="m-val">0.794</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">SHIFT</div>
+              <div id="consoleShift" class="m-val">+4.0 st</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">SPEED</div>
+              <div id="consoleSpeed" class="m-val">1.26×</div>
+            </div>
+          </div>
+          <div id="consoleBars" class="console-bars" aria-hidden="true"></div>
+          <div class="console-engine">
+            <span id="consoleEngineInfo">48kHz Web Audio · Parallel Pool</span>
+            <span id="consoleQueueStat">Idle</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workspace">
+      <div class="container">
+        <div class="ws-header">
+          <div class="ws-title-group">
+            <h2>Your tracks</h2>
+            <div id="trackSummary" class="ws-subtitle">No tracks yet</div>
+          </div>
+          <div class="ws-actions">
+            <button id="downloadZipBtn" class="btn-secondary" type="button" disabled style="padding:9px 14px;font-size:13px;">Download all (.zip)</button>
+            <button id="copyAllCfgBtn" class="btn-secondary" type="button" disabled style="padding:9px 14px;font-size:13px;">Copy all configs</button>
+            <button id="convertAll" class="btn-primary" type="button" disabled style="padding:9px 16px;font-size:13px;">Convert all</button>
+          </div>
+        </div>
+
+        <div class="batch-bar">
+          <div class="batch-group">
+            <span class="field-label">Default Fmt</span>
+            <select id="formatSelect" class="select-ctrl" aria-label="Default output format">
+              <option value="mp3" selected>MP3 192kbps (Roblox ready · Exact Neko)</option>
+              <option value="wav-fast">WAV Turbo (22kHz Mono · Fastest 90+ batch)</option>
+              <option value="wav">WAV 48kHz Stereo (Exact Neko WAV)</option>
+            </select>
+            <span class="field-label">Parallel</span>
+            <select id="concurrencySelect" class="select-ctrl" aria-label="Parallel workers">
+              <option value="auto" selected>Auto (Safe Turbo)</option>
+              <option value="2">2× Safe</option>
+              <option value="4">4× Turbo</option>
+              <option value="6">6× Fast</option>
+              <option value="8">8× Ultra</option>
+            </select>
+            <span class="field-label">Roblox Name</span>
+            <select id="safeNameSelect" class="select-ctrl" aria-label="Roblox-safe filename mode">
+              <option value="smart" selected>Auto-Safe (Fix Risky Words)</option>
+              <option value="neutral">Max Safe (Audio_Track_01)</option>
+              <option value="original">Original + NekoDJ Tag</option>
+            </select>
+          </div>
+          <div class="batch-group">
+            <span class="field-label">Apply to all:</span>
+            <button type="button" class="chip-btn" id="applyAll4">+4.0 st</button>
+            <button type="button" class="chip-btn" id="applyAll5">+5.0 st</button>
+            <button type="button" class="chip-btn" id="applyAll6">+6.0 st</button>
+            <button type="button" class="chip-btn" id="applyAllAuto">Auto &lt;7:00</button>
+            <button type="button" class="chip-btn" id="toggleCompactBtn">Compact view</button>
+            <button type="button" class="chip-btn" id="clearTracksBtn" disabled>Clear queue</button>
+          </div>
+        </div>
+
+        <div id="batchProgress" class="batch-progress">
+          <div class="bp-top">
+            <div class="bp-stats">
+              <strong id="bpTitle">Converting batch...</strong>
+              <span id="bpCount">0 / 0</span>
+              <span id="bpRate">0.0 tracks/s</span>
+              <span id="bpEta">ETA --</span>
+            </div>
+            <div class="batch-group">
+              <button type="button" id="bpPauseBtn" class="chip-btn">Pause</button>
+              <button type="button" id="bpCancelBtn" class="chip-btn" style="color:var(--red);">Stop</button>
+            </div>
+          </div>
+          <div class="bp-bar-bg"><div id="bpBarFill" class="bp-bar-fill"></div></div>
+        </div>
+
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop audio files or click to browse">
+          <input type="file" id="fileInput" multiple accept=".mp3,.wav,.ogg,.flac,.m4a,.aac,.webm,.opus,.wma,audio/*" hidden />
+          <div class="dropzone-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h3>Drop audio files here or tap to browse</h3>
+          <p>Drop several at once (even 70–90 songs), up to 200MB each. Lazy-decoded so your browser stays fast.</p>
+          <div class="format-badges">
+            <span class="fmt-badge">MP3</span>
+            <span class="fmt-badge">WAV</span>
+            <span class="fmt-badge">OGG</span>
+            <span class="fmt-badge">FLAC</span>
+            <span class="fmt-badge">M4A</span>
+            <span class="fmt-badge">AAC</span>
+            <span class="fmt-badge">OPUS</span>
+          </div>
+          <div class="dropzone-sub-actions">
+            <button type="button" id="browseInnerBtn" class="btn-sm accent">Select files</button>
+            <button type="button" id="loadDemoBtn" class="btn-sm ghost">Load 1 demo track</button>
+            <button type="button" id="loadDemoBatchBtn" class="btn-sm ghost">Load 10 demo tracks (speed test)</button>
+          </div>
+        </div>
+
+        <div id="trackList" class="track-list"></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container">
+        <div class="section-eyebrow">HOW IT WORKS</div>
+        <div class="section-head"><h2>Three steps to in-game</h2></div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Drop your songs</h3>
+            <p>Drop MP3, WAV, OGG, FLAC, and more — even 70–90 tracks at once. Nothing is uploaded, and tracks decode only when needed so memory stays tiny.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Tune &amp; preview</h3>
+            <p>Use exact NekoDJ Linked shift (-12 to +40 st) or Manual pitch + speed + volume (25–300%). Long tracks over 415s are auto-shifted under 7:00.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Add it to the config</h3>
+            <p>Download single files or grab all tracks + <span class="font-mono" style="color:var(--accent-hi)">NekoDJ_Config.txt</span> in one ZIP, upload to Roblox, and paste <span class="font-mono" style="color:var(--accent-hi)">effectSpeed</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="font-mono" style="font-size:12px;">NOMEN.AUDIO — BUILT FOR THE NEKODJ SYSTEM</div>
+      <div class="footer-links">
+        <a href="https://www.youtube.com/@Neko_Omen" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <span>·</span>
+        <a href="https://www.tiktok.com/@noo_men1" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- History Modal -->
+  <div id="histOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="histTitle">Conversion history</h3>
+        <button type="button" class="btn-sm ghost" id="histCloseX">Close</button>
+      </div>
+      <p class="modal-desc">Saved in this browser. Tap a value or ID to copy it. Downloads are available until you close or reload the page.</p>
+      <div id="histList" class="hist-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="histClearBtn" class="btn-sm danger">Clear all</button>
+        <button type="button" id="histCloseBtn" class="btn-sm accent">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roblox Setup Modal -->
+  <div id="rbxOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rbxTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="rbxTitle">Roblox setup</h3>
+        <button type="button" class="btn-sm ghost" id="rbxCloseX">Close</button>
+      </div>
+      <p class="modal-desc">Optional one-click upload using your Roblox Open Cloud API Key (saved only in your browser).</p>
+      <div class="rbx-steps">
+        <strong>How to create your key:</strong><br />
+        1. Open <strong>create.roblox.com</strong> → All tools → <strong>API Keys</strong> → Create API Key.<br />
+        2. Add the <strong>Assets API</strong> system with <strong>read</strong> + <strong>write</strong> permissions.<br />
+        3. Turn IP restriction toggle off and set Expiration to None, then paste below.
+      </div>
+      <div class="form-group">
+        <label for="rbxKey">API KEY</label>
+        <input type="password" id="rbxKey" class="input-ctrl font-mono" placeholder="Paste your Roblox Open Cloud API key" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>CREATOR</label>
+        <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+          <button type="button" class="on" data-creator="user">USER</button>
+          <button type="button" data-creator="group">COMMUNITY</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="rbxId">USER / COMMUNITY ID</label>
+        <input type="text" id="rbxId" class="input-ctrl font-mono" placeholder="e.g. 123456789" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="rbxCloseBtn" class="btn-sm ghost">Close</button>
+        <button type="button" id="rbxSaveBtn" class="btn-sm accent">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- EXACT NOMEN AUDIO MATH ----------
+      const LIMIT_S = 415; // Exact Nomen Audio 7:00 limit (415s)
+      const factorOf = (st) => Math.pow(2, st / 12);
+      const sgn = (st) => (st >= 0 ? '+' : '') + (+st).toFixed(1);
+      const effOf = (factor) => (1 / factor).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+
+      function autoShiftFor(durSec, baseShift) {
+        if (durSec > 0 && durSec / factorOf(baseShift) > LIMIT_S) {
+          return Math.ceil(12 * Math.log2(durSec / LIMIT_S) * 10) / 10;
+        }
+        return null;
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const r = Math.round(sec);
+        return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+      }
+      function fmtSize(bytes) {
+        return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+      }
+
+      // ---------- State ----------
+      const state = {
+        defaultShift: 4.0, // Exact Nomen Audio default (+4.0 st)
+        tracks: [],
+        nextId: 1,
+        compact: false,
+        playingId: null,
+        batchRunning: false,
+        batchPaused: false,
+        batchCancelled: false,
+        history: [],
+        roblox: { key: '', type: 'user', id: '' }
+      };
+
+      let curAudio = null;
+      let curAudioTrackId = null;
+      let playRaf = null;
+      const sessionFiles = new Map();
+
+      const $ = (id) => document.getElementById(id);
+      const fileInput = $('fileInput');
+      const dropzone = $('dropzone');
+      const trackListEl = $('trackList');
+      const trackSummaryEl = $('trackSummary');
+      const convertAllBtn = $('convertAll');
+      const downloadZipBtn = $('downloadZipBtn');
+      const copyAllCfgBtn = $('copyAllCfgBtn');
+      const clearTracksBtn = $('clearTracksBtn');
+      const formatSelect = $('formatSelect');
+      const concurrencySelect = $('concurrencySelect');
+      const safeNameSelect = $('safeNameSelect');
+      const toggleCompactBtn = $('toggleCompactBtn');
+      const batchProgressEl = $('batchProgress');
+      const bpTitle = $('bpTitle');
+      const bpCount = $('bpCount');
+      const bpRate = $('bpRate');
+      const bpEta = $('bpEta');
+      const bpBarFill = $('bpBarFill');
+      const bpPauseBtn = $('bpPauseBtn');
+      const bpCancelBtn = $('bpCancelBtn');
+
+      // ---------- Safe Storage ----------
+      function loadStorage() {
+        try {
+          const h = localStorage.getItem('nomen_history');
+          if (h) state.history = JSON.parse(h) || [];
+          const r = localStorage.getItem('nomen_rbx');
+          if (r) state.roblox = Object.assign(state.roblox, JSON.parse(r));
+        } catch (e) {}
+        updateNavBadges();
+      }
+      function saveHistory() {
+        try { localStorage.setItem('nomen_history', JSON.stringify(state.history.slice(0, 150))); } catch (e) {}
+        updateNavBadges();
+      }
+      function saveRoblox() {
+        try { localStorage.setItem('nomen_rbx', JSON.stringify(state.roblox)); } catch (e) {}
+        updateNavBadges();
+      }
+      function updateNavBadges() {
+        $('histCount').textContent = String(state.history.length);
+        $('rbxDot').classList.toggle('active', !!(state.roblox.key && state.roblox.id));
+      }
+
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        $('toastWrap').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function copyText(text, label) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); toast('Copied ' + (label || text)); } catch (e) {}
+          ta.remove();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(text)).then(() => toast('Copied ' + (label || text))).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      // ---------- Console Sync (100% Synced with Tracks & Buttons!) ----------
+      const consoleBarsEl = $('consoleBars');
+      for (let i = 0; i < 28; i++) {
+        const b = document.createElement('div');
+        b.className = 'console-bar';
+        b.style.height = (20 + Math.round(Math.abs(Math.sin(i * 0.6)) * 30)) + '%';
+        consoleBarsEl.appendChild(b);
+      }
+      const barNodes = Array.from(consoleBarsEl.children);
+      let barPhase = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        barPhase += state.playingId || state.batchRunning ? 0.35 : 0.09;
+        const amp = state.playingId || state.batchRunning ? 42 : 16;
+        for (let i = 0; i < barNodes.length; i++) {
+          const h = 16 + Math.abs(Math.sin(barPhase + i * 0.42)) * amp + Math.abs(Math.cos(barPhase * 0.7 + i * 0.2)) * (amp * 0.45);
+          barNodes[i].style.height = Math.min(96, Math.round(h)) + '%';
+        }
+      }, 140);
+
+      function updateConsole(st, speedOverride, subtitle) {
+        const factor = factorOf(st);
+        const speed = speedOverride !== undefined ? speedOverride : factor;
+        $('consoleEffectSpeed').textContent = effOf(factor);
+        $('consoleShift').textContent = sgn(st) + ' st';
+        $('consoleSpeed').textContent = speed.toFixed(2) + '×';
+        if (subtitle) $('consoleTrackName').textContent = subtitle;
+        document.querySelectorAll('[data-console-shift]').forEach((b) => {
+          const val = parseFloat(b.dataset.consoleShift);
+          b.classList.toggle('active', Math.abs(val - st) < 0.01);
+        });
+      }
+
+      $('consoleEngineInfo').textContent = '48kHz Web Audio · ' + (navigator.hardwareConcurrency || 8) + ' CPU threads on this device';
+
+      // Clicking a Console preset sets defaultShift AND applies to all unconverted tracks so Console & Tracks ALWAYS match!
+      document.querySelectorAll('[data-console-shift]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = parseFloat(btn.dataset.consoleShift);
+          state.defaultShift = st;
+          if (state.tracks.length > 0) {
+            for (const tr of state.tracks) {
+              if (tr.mode === 'linked' && tr.status !== 'converting') {
+                tr.st = st;
+                if (tr.status === 'done') tr.status = 'ready';
+              }
+            }
+            renderTrackList();
+            updateConsole(st, factorOf(st), 'Synced ' + sgn(st) + ' st (effectSpeed ' + effOf(factorOf(st)) + ') to all ' + state.tracks.length + ' tracks');
+            toast('Applied ' + sgn(st) + ' st (effectSpeed ' + effOf(factorOf(st)) + ') to all tracks');
+          } else {
+            updateConsole(st, factorOf(st), 'Default NekoDJ shift: ' + sgn(st) + ' st · synced with all new tracks');
+          }
+        });
+      });
+
+      // ---------- Fast Metadata Probe (Zero PCM RAM) ----------
+      function getDuration(fileOrBlob) {
+        return new Promise((resolve) => {
+          const a = document.createElement('audio');
+          const url = URL.createObjectURL(fileOrBlob);
+          let done = false;
+          const fin = (d) => {
+            if (done) return;
+            done = true;
+            URL.revokeObjectURL(url);
+            resolve(isFinite(d) && d > 0 ? d : 0);
+          };
+          a.preload = 'metadata';
+          a.onloadedmetadata = () => fin(a.duration);
+          a.onerror = () => fin(0);
+          setTimeout(() => fin(0), 3500);
+          a.src = url;
+        });
+      }
+
+      // ---------- Demo Synth Buffer ----------
+      function renderDemoAudioBuffer(spec) {
+        const sr = 48000;
+        const dur = spec.duration || 16;
+        const len = Math.floor(sr * dur);
+        const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, len, sr);
+        const notes = spec.notes || [220, 261.63, 329.63, 392, 329.63, 293.66, 261.63, 246.94];
+        const beat = 60 / (spec.bpm || 128);
+        const steps = Math.floor(dur / (beat / 2));
+        for (let i = 0; i < steps; i++) {
+          const t = i * (beat / 2);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(notes[i % notes.length] * (i % 8 === 7 ? 1.5 : 1), t);
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(1600, t);
+          flt.frequency.exponentialRampToValueAtTime(420, t + beat * 0.45);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + beat * 0.48);
+          osc.connect(flt);
+          flt.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + beat * 0.5);
+          if (i % 2 === 0) {
+            const kick = ctx.createOscillator();
+            const kg = ctx.createGain();
+            kick.type = 'sine';
+            kick.frequency.setValueAtTime(140, t);
+            kick.frequency.exponentialRampToValueAtTime(38, t + 0.12);
+            kg.gain.setValueAtTime(0.32, t);
+            kg.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+            kick.connect(kg);
+            kg.connect(ctx.destination);
+            kick.start(t);
+            kick.stop(t + 0.16);
+          }
+        }
+        return ctx.startRendering();
+      }
+
+      // ---------- Stage Files (Lazy, Zero RAM Spike on 90 Files) ----------
+      async function addFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.size > 0);
+        if (!files.length) return;
+        if (state.tracks.length + files.length >= 10 && !state.compact) {
+          state.compact = true;
+          toggleCompactBtn.classList.add('active');
+          trackListEl.classList.add('compact');
+        }
+        const added = [];
+        for (const f of files) {
+          if (f.size > 209715200) {
+            toast(f.name + ' is over 200MB (skipped)');
+            continue;
+          }
+          const tr = {
+            id: state.nextId++,
+            file: f,
+            srcUrl: URL.createObjectURL(f),
+            synthSpec: null,
+            name: f.name,
+            size: f.size,
+            dur: 0,
+            mode: 'linked',
+            st: state.defaultShift, // Always uses currently selected Console shift!
+            mp: 0,
+            ms: 100,
+            vol: 100,
+            fmt: formatSelect.value,
+            autoWarn: null,
+            status: 'ready',
+            progress: 0,
+            blob: null,
+            outUrl: null,
+            outName: '',
+            outDur: 0,
+            outFmt: '',
+            errorMsg: ''
+          };
+          state.tracks.push(tr);
+          added.push(tr);
+        }
+        renderTrackList();
+        toast('Added ' + added.length + ' track' + (added.length > 1 ? 's' : '') + ' at ' + sgn(state.defaultShift) + ' st');
+
+        // Fast chunked duration probing (8 at a time)
+        for (let i = 0; i < added.length; i += 8) {
+          const batch = added.slice(i, i + 8);
+          await Promise.all(batch.map(async (tr) => {
+            const d = await getDuration(tr.file);
+            tr.dur = d;
+            const needed = autoShiftFor(d, tr.st);
+            if (needed !== null) {
+              tr.st = needed;
+              tr.autoWarn = needed;
+            }
+          }));
+          renderTrackList();
+        }
+        if (added.length) {
+          const first = added[0];
+          updateConsole(first.st, factorOf(first.st), first.name);
+        }
+      }
+
+      function addDemoTracks(count) {
+        const themes = [
+          { name: 'Midnight_Drift_NekoDJ.wav', bpm: 128, dur: 18, notes: [220, 261.63, 329.63, 392, 329.63, 293.66, 261.63, 246.94] },
+          { name: 'Neon_Sakura_Phonk.wav', bpm: 140, dur: 16, notes: [196, 233.08, 293.66, 349.23, 293.66, 261.63, 233.08, 196] },
+          { name: 'Cyber_Tokyo_Hyper.wav', bpm: 134, dur: 20, notes: [246.94, 293.66, 369.99, 440, 369.99, 329.63, 293.66, 246.94] },
+          { name: 'Astral_Bass_Mix.wav', bpm: 124, dur: 14, notes: [174.61, 220, 261.63, 329.63, 261.63, 220, 196, 174.61] }
+        ];
+        if (count >= 10 && !state.compact) {
+          state.compact = true;
+          toggleCompactBtn.classList.add('active');
+          trackListEl.classList.add('compact');
+        }
+        for (let i = 0; i < count; i++) {
+          const base = themes[i % themes.length];
+          const suffix = count > 1 ? '_' + String(i + 1).padStart(2, '0') : '';
+          state.tracks.push({
+            id: state.nextId++,
+            file: null,
+            srcUrl: null,
+            synthSpec: { bpm: base.bpm + (i % 5) * 3, duration: base.dur, notes: base.notes },
+            name: base.name.replace('.wav', suffix + '.wav'),
+            size: Math.round(base.dur * 192000),
+            dur: base.dur,
+            mode: 'linked',
+            st: state.defaultShift, // Exact sync with Console shift!
+            mp: 0,
+            ms: 100,
+            vol: 100,
+            fmt: formatSelect.value,
+            autoWarn: null,
+            status: 'ready',
+            progress: 0,
+            blob: null,
+            outUrl: null,
+            outName: '',
+            outDur: 0,
+            outFmt: '',
+            errorMsg: ''
+          });
+        }
+        renderTrackList();
+        const last = state.tracks[state.tracks.length - 1];
+        if (last) updateConsole(last.st, factorOf(last.st), last.name);
+        toast('Loaded ' + count + ' demo track' + (count > 1 ? 's' : '') + ' at ' + sgn(state.defaultShift) + ' st');
+      }
+
+      // ---------- Exact Nomen Audio Preview (HTMLAudioElement with preservesPitch!) ----------
+      function applyPreviewParams(audio, tr) {
+        if (tr.outUrl) {
+          audio.preservesPitch = audio.webkitPreservesPitch = true;
+          audio.playbackRate = 1.0;
+          audio.volume = 1.0;
+          return;
+        }
+        if (tr.mode === 'manual') {
+          const f = factorOf(tr.mp);
+          const sp = tr.ms / 100;
+          audio.preservesPitch = audio.webkitPreservesPitch = tr.mp === 0;
+          audio.playbackRate = Math.min(16, Math.max(0.25, tr.mp === 0 ? sp : f * sp));
+        } else {
+          audio.preservesPitch = audio.webkitPreservesPitch = false;
+          audio.playbackRate = Math.min(16, Math.max(0.25, factorOf(tr.st)));
+        }
+        audio.volume = Math.min(1, tr.vol / 100);
+      }
+
+      function stopPreview() {
+        if (curAudio) {
+          try { curAudio.pause(); } catch (e) {}
+          curAudio = null;
+        }
+        if (playRaf) {
+          cancelAnimationFrame(playRaf);
+          playRaf = null;
+        }
+        const prev = curAudioTrackId;
+        curAudioTrackId = null;
+        state.playingId = null;
+        if (prev) updateTrackCardUI(prev);
+      }
+
+      async function togglePreview(trackId, seekFrac) {
+        const tr = state.tracks.find((t) => t.id === trackId);
+        if (!tr) return;
+        if (curAudioTrackId === trackId && seekFrac === undefined) {
+          stopPreview();
+          return;
+        }
+        stopPreview();
+
+        try {
+          if (!tr.srcUrl && tr.synthSpec) {
+            const buf = await renderDemoAudioBuffer(tr.synthSpec);
+            tr.srcUrl = URL.createObjectURL(encodeWavBuffer(buf, false));
+          }
+          const url = tr.outUrl || tr.srcUrl;
+          const audio = new Audio(url);
+          applyPreviewParams(audio, tr);
+          audio.onended = stopPreview;
+          curAudio = audio;
+          curAudioTrackId = trackId;
+          state.playingId = trackId;
+
+          await audio.play();
+          if (seekFrac !== undefined && isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = seekFrac * audio.duration;
+          }
+          updateConsole(tr.mode === 'manual' ? tr.mp : tr.st, tr.mode === 'manual' ? tr.ms / 100 : factorOf(tr.st), tr.name);
+          updateTrackCardUI(trackId);
+
+          const tick = () => {
+            if (curAudioTrackId !== trackId || !curAudio) return;
+            const prog = curAudio.duration > 0 ? curAudio.currentTime / curAudio.duration : 0;
+            const fill = document.querySelector('[data-wfill="' + trackId + '"]');
+            const curEl = document.querySelector('[data-wcur="' + trackId + '"]');
+            if (fill) fill.style.width = Math.min(100, prog * 100) + '%';
+            if (curEl) curEl.textContent = fmtTime(curAudio.currentTime / (curAudio.playbackRate || 1));
+            playRaf = requestAnimationFrame(tick);
+          };
+          playRaf = requestAnimationFrame(tick);
+        } catch (err) {
+          stopPreview();
+          toast('Preview failed: ' + (err.message || 'Unsupported format'));
+        }
+      }
+
+      // ---------- Exact 48kHz Audio Engine + Multi-Core Web Worker Pool ----------
+      let sharedDecodeCtx = null;
+      function getSharedAudioContext() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!sharedDecodeCtx || sharedDecodeCtx.state === 'closed') {
+          sharedDecodeCtx = new AC();
+        }
+        return sharedDecodeCtx;
+      }
+
+      // Safe concurrency calculator so low-RAM / mobile devices never lag or crash
+      function getSafeWorkerCount() {
+        const raw = concurrencySelect.value;
+        const cores = Math.max(2, navigator.hardwareConcurrency || 4);
+        const memGB = navigator.deviceMemory || 4;
+        const memCap = memGB <= 2 ? 2 : memGB <= 4 ? 4 : 8;
+        const safeAuto = Math.max(2, Math.min(cores - 1 || 2, memCap, 6));
+        if (raw === 'auto') return safeAuto;
+        const parsed = parseInt(raw, 10) || safeAuto;
+        return Math.max(1, Math.min(parsed, memCap + 2, 8));
+      }
+
+      // Update engine info label with active worker mode
+      const updateEngineBadge = (workerMode) => {
+        const cores = navigator.hardwareConcurrency || 4;
+        $('consoleEngineInfo').textContent =
+          '48kHz Web Audio · ' + getSafeWorkerCount() + '× ' + (workerMode || 'Worker Pool') + ' (' + cores + ' threads)';
+      };
+      updateEngineBadge('Worker Pool');
+      concurrencySelect.addEventListener('change', () => updateEngineBadge('Worker Pool'));
+
+      // ---------- Roblox-Safe Auto-Renamer (prevents filename moderation flags) ----------
+      const ROBLOX_RISKY_WORDS = new Set([
+        // Dating / romance / relationship triggers
+        'love','lover','lovers','lovestory','romantic','romance','dating','date','kiss','kissing',
+        'crush','bf','gf','boyfriend','girlfriend','husband','wife','wedding','shaadi','shadi',
+        'ishq','pyaar','pyar','mohabbat','mahabbat','dil','dilruba','dilnasheen','jaan','jaanu',
+        'sanam','sajna','sajana','mehboob','mashooq','aashiq','aashiqui','bewafa','breakup',
+        'heartbreak','flirt','sexy','hot','sensual','intimate','bedroom','cuddle','hug','marry',
+        'marriage','valentine','couple','couples','bae','baby','babe','darling','sweetheart',
+        'honey','female','male','girl','boy','sad','heart','crush','affair','passion',
+        // Explicit / violence / substance / bypass triggers
+        'fuck','fucking','shit','bitch','ass','dick','pussy','porn','nsfw','xxx','18plus',
+        'explicit','uncensored','nude','naked','drug','drugs','weed','ganja','cocaine','meth',
+        'alcohol','drunk','vodka','whiskey','beer','wine','daaru','sharab','nasha','smoke',
+        'cigarette','vape','gun','guns','shoot','kill','killer','murder','blood','suicide',
+        'die','death','dead','hate','racist','bypass','bypassed','nekodj','nomen','pitched',
+        'nightcore','roblox','discord','youtube','spotify','tiktok','instagram','insta','telegram'
+      ]);
+
+      const NOISE_PHRASES_RE = /\b(official\s*music\s*video|official\s*lyric\s*video|official\s*lyrical\s*video|official\s*video|official\s*audio|official\s*visual\w*|music\s*video|lyric\s*video|lyrical\s*video|full\s*video|full\s*song|audio\s*song|sad\s*hindi\s*love\s*song|hindi\s*wedding\s*song|punjabi\s*sad\s*song|female\s*voice|male\s*voice|unplugged|sped\s*up|speed\s*up|slowed|reverb|nekodj|202\d|1080p|4k|hd|mp3|wav)\b/gi;
+
+      function computeRobloxSafeName(rawName, ext, efStr, trackIndex, usedSet) {
+        const mode = safeNameSelect ? safeNameSelect.value : 'smart';
+        const rawBase = (rawName || 'audio').replace(/\.[^.]+$/, '') || 'audio';
+        const idxPad = String(trackIndex + 1).padStart(2, '0');
+        const extClean = (ext || 'mp3').replace(/^\./, '');
+
+        if (mode === 'original') {
+          let candidate = rawBase + '_nekodj_' + efStr;
+          candidate = ensureUniqueBase(candidate, usedSet);
+          return { outName: candidate + '.' + extClean, changed: false, reasons: [] };
+        }
+
+        if (mode === 'neutral') {
+          let candidate = ensureUniqueBase('Audio_Track_' + idxPad, usedSet);
+          return { outName: candidate + '.' + extClean, changed: true, reasons: ['neutral ID'] };
+        }
+
+        // Smart Auto-Safe mode
+        const reasons = [];
+        let cleaned = rawBase;
+
+        // Strip _nekodj_0.794 style suffixes
+        if (/_?nekodj[_\-\s\d.]*/i.test(cleaned)) {
+          reasons.push('nekodj tag');
+          cleaned = cleaned.replace(/_?nekodj[_\-\s\d.]*/gi, ' ');
+        }
+        // Strip @handles and URLs
+        if (/@\w+|https?:\/\//i.test(cleaned)) {
+          reasons.push('@handle');
+          cleaned = cleaned.replace(/@\w+|https?:\/\/\S+/gi, ' ');
+        }
+        // Remove noise phrases & brackets/pipes metadata
+        const beforeNoise = cleaned;
+        cleaned = cleaned
+          .replace(/[\(\[\{][^)\]\}]*(official|video|audio|lyric|ft\.?|feat\.?|202\d|hd|4k|unplugged|nekodj|sad|love|wedding|voice)[^)\]\}]*[\)\]\}]/gi, ' ')
+          .replace(NOISE_PHRASES_RE, ' ');
+        if (cleaned !== beforeNoise) reasons.push('extra tags');
+
+        // Keep only first segment if pipe-separated YouTube title (e.g., "Aa Sama Le | Sad Hindi Love Song...")
+        if (/[|｜]/.test(cleaned)) {
+          const segs = cleaned.split(/[|｜]/).map((s) => s.trim()).filter(Boolean);
+          if (segs.length > 0) {
+            cleaned = segs[0];
+            reasons.push('trimmed title');
+          }
+        }
+
+        // Remove non-ASCII / emojis / punctuation -> clean words
+        const words = cleaned
+          .replace(/['’]/g, '')
+          .replace(/[^A-Za-z0-9]+/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+
+        const safeWords = [];
+        const flaggedWords = [];
+        for (const w of words) {
+          const low = w.toLowerCase();
+          if (ROBLOX_RISKY_WORDS.has(low) || /^18\+?$/.test(low)) {
+            flaggedWords.push(low);
+          } else if (low.length >= 1) {
+            safeWords.push(w.charAt(0).toUpperCase() + w.slice(1));
+          }
+        }
+
+        if (flaggedWords.length) {
+          reasons.push('risky: ' + [...new Set(flaggedWords)].slice(0, 3).join(', '));
+        }
+
+        let baseOut = '';
+        // If risky words were found AND few safe words remain, use a clean neutral Track name
+        if (flaggedWords.length > 0 && safeWords.length < 2) {
+          baseOut = 'Track_' + idxPad + '_Audio';
+        } else if (safeWords.length === 0) {
+          baseOut = 'Track_' + idxPad + '_Audio';
+          reasons.push('neutral fallback');
+        } else {
+          baseOut = safeWords.join('_').slice(0, 40).replace(/_+$/, '');
+          if (baseOut.length < 3) baseOut = 'Track_' + idxPad + '_Audio';
+        }
+
+        baseOut = ensureUniqueBase(baseOut, usedSet);
+        const outName = baseOut + '.' + extClean;
+        const changed = reasons.length > 0 || outName !== (rawBase + '.' + extClean);
+        return { outName, changed, reasons };
+      }
+
+      function ensureUniqueBase(base, usedSet) {
+        if (!usedSet) return base;
+        let cand = base;
+        let n = 2;
+        while (usedSet.has(cand.toLowerCase())) {
+          cand = base + '_' + n;
+          n++;
+        }
+        usedSet.add(cand.toLowerCase());
+        return cand;
+      }
+
+      function refreshAllTrackOutputNames() {
+        const used = new Set();
+        state.tracks.forEach((tr, idx) => {
+          const r = factorOf(tr.mode === 'manual' ? tr.mp : tr.st);
+          const efStr = effOf(r);
+          const ext = tr.outFmt || (tr.fmt === 'mp3' ? 'mp3' : 'wav');
+          const info = computeRobloxSafeName(tr.name, ext, efStr, idx, used);
+          tr.previewOutName = info.outName;
+          tr.safeChanged = info.changed;
+          tr.safeReasons = info.reasons;
+          if (tr.status === 'done') {
+            tr.outName = info.outName;
+            // Sync live session history entry if present
+            for (const [hid, rec] of sessionFiles.entries()) {
+              if (rec.url === tr.outUrl) rec.filename = tr.outName;
+            }
+          }
+        });
+      }
+
+      if (safeNameSelect) {
+        safeNameSelect.addEventListener('change', () => {
+          refreshAllTrackOutputNames();
+          renderTrackList();
+          const label = safeNameSelect.options[safeNameSelect.selectedIndex].text;
+          toast('Roblox naming: ' + label);
+        });
+      }
+
+      // Inline Multi-Core Encoder Worker (Zero-Copy Transferables for MP3 192kbps & Fast WAV)
+      const WORKER_SRC = `
+        let lameReady = false;
+        let lameFailed = false;
+        function ensureLame() {
+          if (lameReady) return true;
+          if (lameFailed) return false;
+          try {
+            importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
+            lameReady = !!(self.lamejs && self.lamejs.Mp3Encoder);
+            if (!lameReady) lameFailed = true;
+          } catch (e) {
+            lameFailed = true;
+          }
+          return lameReady;
+        }
+
+        function encodeWavFast(left, right, sampleRate, mono) {
+          const numCh = mono ? 1 : (right ? 2 : 1);
+          const len = left.length;
+          const dataBytes = len * numCh * 2;
+          const buf = new ArrayBuffer(44 + dataBytes);
+          const v = new DataView(buf);
+          const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+          ws(0, 'RIFF'); v.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
+          ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+          v.setUint16(22, numCh, true); v.setUint32(24, sampleRate, true);
+          v.setUint32(28, sampleRate * numCh * 2, true); v.setUint16(32, numCh * 2, true);
+          v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, dataBytes, true);
+
+          const pcm = new Int16Array(buf, 44);
+          if (numCh === 1) {
+            if (right) {
+              for (let i = 0; i < len; i++) {
+                let s = (left[i] + right[i]) * 0.5;
+                if (s > 1) s = 1; else if (s < -1) s = -1;
+                pcm[i] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+              }
+            } else {
+              for (let i = 0; i < len; i++) {
+                let s = left[i];
+                if (s > 1) s = 1; else if (s < -1) s = -1;
+                pcm[i] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+              }
+            }
+          } else {
+            let p = 0;
+            for (let i = 0; i < len; i++) {
+              let s0 = left[i];
+              if (s0 > 1) s0 = 1; else if (s0 < -1) s0 = -1;
+              pcm[p++] = s0 < 0 ? (s0 * 32768) | 0 : (s0 * 32767) | 0;
+              let s1 = right[i];
+              if (s1 > 1) s1 = 1; else if (s1 < -1) s1 = -1;
+              pcm[p++] = s1 < 0 ? (s1 * 32768) | 0 : (s1 * 32767) | 0;
+            }
+          }
+          return buf;
+        }
+
+        function encodeMp3Fast(left, right, sampleRate) {
+          if (!ensureLame()) return null;
+          const ch = right ? 2 : 1;
+          const enc = new self.lamejs.Mp3Encoder(ch, sampleRate, 192);
+          const len = left.length;
+          const blockSize = 1152 * 32; // Larger blocks = fewer JS->LAME calls
+          const l16 = new Int16Array(blockSize);
+          const r16 = ch === 2 ? new Int16Array(blockSize) : null;
+          const chunks = [];
+          let totalBytes = 0;
+
+          for (let i = 0; i < len; i += blockSize) {
+            const count = Math.min(blockSize, len - i);
+            for (let j = 0; j < count; j++) {
+              let s = left[i + j];
+              if (s > 1) s = 1; else if (s < -1) s = -1;
+              l16[j] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+            }
+            let mb;
+            if (ch === 2) {
+              for (let j = 0; j < count; j++) {
+                let s = right[i + j];
+                if (s > 1) s = 1; else if (s < -1) s = -1;
+                r16[j] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+              }
+              mb = count === blockSize
+                ? enc.encodeBuffer(l16, r16)
+                : enc.encodeBuffer(l16.subarray(0, count), r16.subarray(0, count));
+            } else {
+              mb = count === blockSize
+                ? enc.encodeBuffer(l16)
+                : enc.encodeBuffer(l16.subarray(0, count));
+            }
+            if (mb.length > 0) {
+              chunks.push(mb);
+              totalBytes += mb.length;
+            }
+          }
+          const tail = enc.flush();
+          if (tail.length > 0) {
+            chunks.push(tail);
+            totalBytes += tail.length;
+          }
+          const merged = new Uint8Array(totalBytes);
+          let off = 0;
+          for (let k = 0; k < chunks.length; k++) {
+            merged.set(chunks[k], off);
+            off += chunks[k].length;
+          }
+          return merged.buffer;
+        }
+
+        self.onmessage = function (e) {
+          const { jobId, fmt, sampleRate, left, right } = e.data;
+          try {
+            if (fmt === 'mp3') {
+              const mp3Buf = encodeMp3Fast(left, right, sampleRate);
+              if (mp3Buf) {
+                self.postMessage({ jobId, ok: true, ext: 'mp3', mime: 'audio/mpeg', buffer: mp3Buf }, [mp3Buf]);
+                return;
+              }
+              // Fallback to WAV inside worker if lamejs CDN failed
+              const wavBuf = encodeWavFast(left, right, sampleRate, true);
+              self.postMessage({ jobId, ok: true, ext: 'wav', mime: 'audio/wav', buffer: wavBuf }, [wavBuf]);
+              return;
+            }
+            const wavBuf = encodeWavFast(left, right, sampleRate, fmt === 'wav-fast');
+            self.postMessage({ jobId, ok: true, ext: 'wav', mime: 'audio/wav', buffer: wavBuf }, [wavBuf]);
+          } catch (err) {
+            self.postMessage({ jobId, ok: false, error: (err && err.message) || 'Worker encode failed' });
+          }
+        };
+      `;
+
+      const encoderPool = (() => {
+        let blobUrl = null;
+        let workers = [];
+        let idle = [];
+        let queue = [];
+        let nextJobId = 1;
+        const pending = new Map();
+        let disabled = typeof Worker === 'undefined';
+
+        function ensurePool(size) {
+          if (disabled) return false;
+          try {
+            if (!blobUrl) {
+              blobUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
+            }
+            while (workers.length < size) {
+              const w = new Worker(blobUrl);
+              w.onmessage = (ev) => {
+                const { jobId, ok, ext, mime, buffer, error } = ev.data;
+                const rec = pending.get(jobId);
+                pending.delete(jobId);
+                idle.push(w);
+                drain();
+                if (rec) {
+                  if (ok) rec.resolve({ blob: new Blob([buffer], { type: mime }), ext });
+                  else rec.reject(new Error(error || 'Encode failed'));
+                }
+              };
+              w.onerror = () => {
+                disabled = true;
+                for (const [, rec] of pending) rec.reject(new Error('WORKER_UNAVAILABLE'));
+                pending.clear();
+                terminateAll();
+              };
+              workers.push(w);
+              idle.push(w);
+            }
+            return true;
+          } catch (e) {
+            disabled = true;
+            return false;
+          }
+        }
+
+        function drain() {
+          while (idle.length && queue.length) {
+            const w = idle.pop();
+            const task = queue.shift();
+            pending.set(task.jobId, task);
+            const transfers = [task.left.buffer];
+            if (task.right && task.right.buffer !== task.left.buffer) transfers.push(task.right.buffer);
+            w.postMessage(
+              { jobId: task.jobId, fmt: task.fmt, sampleRate: task.sampleRate, left: task.left, right: task.right },
+              transfers
+            );
+          }
+        }
+
+        function terminateAll() {
+          for (const w of workers) { try { w.terminate(); } catch (e) {} }
+          workers = [];
+          idle = [];
+          queue = [];
+        }
+
+        function encode(audioBuffer, fmt, poolSize) {
+          if (!ensurePool(poolSize)) return Promise.reject(new Error('WORKER_UNAVAILABLE'));
+          const ch = Math.min(2, audioBuffer.numberOfChannels);
+          // Copy channel data into standalone transferable Float32Arrays so AudioBuffer can be GC'd immediately
+          const left = new Float32Array(audioBuffer.getChannelData(0));
+          const right = ch > 1 ? new Float32Array(audioBuffer.getChannelData(1)) : null;
+          const sampleRate = audioBuffer.sampleRate;
+          const jobId = nextJobId++;
+          return new Promise((resolve, reject) => {
+            queue.push({ jobId, fmt, sampleRate, left, right, resolve, reject });
+            drain();
+          });
+        }
+
+        window.addEventListener('beforeunload', terminateAll);
+        return { encode, isDisabled: () => disabled };
+      })();
+
+      async function decodeTrackBuffer(tr) {
+        if (tr.synthSpec) return await renderDemoAudioBuffer(tr.synthSpec);
+        const arr = await tr.file.arrayBuffer();
+        const ctx = getSharedAudioContext();
+        const buf = await ctx.decodeAudioData(arr);
+        if (!tr.dur) tr.dur = buf.duration;
+        return buf;
+      }
+
+      // Overlap-Add (OLA) time-stretch for MANUAL mode (matches FFmpeg atempo = speed / factor)
+      function timeStretchBuffer(buffer, tempoRatio) {
+        if (Math.abs(tempoRatio - 1) < 0.005) return buffer;
+        const sr = buffer.sampleRate;
+        const chCount = buffer.numberOfChannels;
+        const inLen = buffer.length;
+        const outLen = Math.max(1, Math.round(inLen / tempoRatio));
+        const winSize = 2048;
+        const hopOut = winSize / 2;
+        const hopIn = Math.max(1, Math.round(hopOut * tempoRatio));
+
+        const win = new Float32Array(winSize);
+        for (let i = 0; i < winSize; i++) {
+          win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (winSize - 1)));
+        }
+
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const outBuf = new OfflineCtx(chCount, outLen, sr).createBuffer(chCount, outLen, sr);
+        const norm = new Float32Array(outLen);
+
+        for (let c = 0; c < chCount; c++) {
+          const inp = buffer.getChannelData(c);
+          const out = outBuf.getChannelData(c);
+          if (c > 0) norm.fill(0);
+          let posIn = 0;
+          let posOut = 0;
+          while (posIn + winSize <= inLen && posOut + winSize <= outLen) {
+            for (let i = 0; i < winSize; i++) {
+              const w = win[i];
+              out[posOut + i] += inp[posIn + i] * w;
+              norm[posOut + i] += w;
+            }
+            posIn += hopIn;
+            posOut += hopOut;
+          }
+          for (let i = 0; i < outLen; i++) {
+            if (norm[i] > 1e-4) out[i] /= norm[i];
+          }
+        }
+        return outBuf;
+      }
+
+      // Fast Int16Array WAV encoder (used for demo preview & main-thread fallback)
+      function encodeWavBuffer(audioBuffer, mono) {
+        const numCh = mono ? 1 : Math.min(2, audioBuffer.numberOfChannels);
+        const sr = audioBuffer.sampleRate;
+        const len = audioBuffer.length;
+        const dataBytes = len * numCh * 2;
+        const buf = new ArrayBuffer(44 + dataBytes);
+        const v = new DataView(buf);
+        const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+        ws(0, 'RIFF'); v.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
+        ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+        v.setUint16(22, numCh, true); v.setUint32(24, sr, true);
+        v.setUint32(28, sr * numCh * 2, true); v.setUint16(32, numCh * 2, true);
+        v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, dataBytes, true);
+
+        const pcm = new Int16Array(buf, 44);
+        if (numCh === 1) {
+          const c0 = audioBuffer.getChannelData(0);
+          const c1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+          if (c1) {
+            for (let i = 0; i < len; i++) {
+              let s = (c0[i] + c1[i]) * 0.5;
+              if (s > 1) s = 1; else if (s < -1) s = -1;
+              pcm[i] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+            }
+          } else {
+            for (let i = 0; i < len; i++) {
+              let s = c0[i];
+              if (s > 1) s = 1; else if (s < -1) s = -1;
+              pcm[i] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+            }
+          }
+        } else {
+          const c0 = audioBuffer.getChannelData(0);
+          const c1 = audioBuffer.getChannelData(1);
+          let p = 0;
+          for (let i = 0; i < len; i++) {
+            let s0 = c0[i];
+            if (s0 > 1) s0 = 1; else if (s0 < -1) s0 = -1;
+            pcm[p++] = s0 < 0 ? (s0 * 32768) | 0 : (s0 * 32767) | 0;
+            let s1 = c1[i];
+            if (s1 > 1) s1 = 1; else if (s1 < -1) s1 = -1;
+            pcm[p++] = s1 < 0 ? (s1 * 32768) | 0 : (s1 * 32767) | 0;
+          }
+        }
+        return new Blob([buf], { type: 'audio/wav' });
+      }
+
+      // Main-thread fallback MP3 encoder (reusable typed arrays, zero per-chunk GC churn)
+      async function encodeMp3BufferFallback(audioBuffer) {
+        if (!window.lamejs || !window.lamejs.Mp3Encoder) {
+          return { blob: encodeWavBuffer(audioBuffer, true), ext: 'wav' };
+        }
+        const ch = Math.min(2, audioBuffer.numberOfChannels);
+        const sr = audioBuffer.sampleRate;
+        const enc = new window.lamejs.Mp3Encoder(ch, sr, 192);
+        const left = audioBuffer.getChannelData(0);
+        const right = ch > 1 ? audioBuffer.getChannelData(1) : null;
+        const blockSize = 1152 * 24;
+        const l16 = new Int16Array(blockSize);
+        const r16 = ch === 2 ? new Int16Array(blockSize) : null;
+        const chunks = [];
+        for (let i = 0, step = 0; i < left.length; i += blockSize, step++) {
+          const count = Math.min(blockSize, left.length - i);
+          for (let j = 0; j < count; j++) {
+            let s = left[i + j];
+            if (s > 1) s = 1; else if (s < -1) s = -1;
+            l16[j] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+          }
+          let mb;
+          if (ch === 2 && right) {
+            for (let j = 0; j < count; j++) {
+              let s = right[i + j];
+              if (s > 1) s = 1; else if (s < -1) s = -1;
+              r16[j] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
+            }
+            mb = count === blockSize
+              ? enc.encodeBuffer(l16, r16)
+              : enc.encodeBuffer(l16.subarray(0, count), r16.subarray(0, count));
+          } else {
+            mb = count === blockSize
+              ? enc.encodeBuffer(l16)
+              : enc.encodeBuffer(l16.subarray(0, count));
+          }
+          if (mb.length > 0) chunks.push(mb);
+          if ((step & 7) === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+        const tail = enc.flush();
+        if (tail.length > 0) chunks.push(tail);
+        return { blob: new Blob(chunks, { type: 'audio/mpeg' }), ext: 'mp3' };
+      }
+
+      // Fast progress-only DOM update (avoids rebuilding full card innerHTML during conversion)
+      function updateTrackProgressFast(tr) {
+        const el = trackListEl.querySelector('[data-track-id="' + tr.id + '"]');
+        if (!el) return;
+        if (!el.classList.contains('busy')) {
+          el.className = 'job busy';
+          const btn = el.querySelector('[data-action="convert"]');
+          if (btn) { btn.disabled = true; btn.textContent = 'Converting...'; }
+        }
+        const stEl = el.querySelector('.job-state');
+        if (stEl) stEl.textContent = 'CONVERTING ' + tr.progress + '%';
+        const barEl = el.querySelector('.job-bar-fill');
+        if (barEl) barEl.style.width = tr.progress + '%';
+      }
+
+      async function convertSingleTrack(tr, poolSize) {
+        if (tr.status === 'converting') return;
+        if (curAudioTrackId === tr.id) stopPreview();
+        tr.status = 'converting';
+        tr.progress = 10;
+        tr.errorMsg = '';
+        updateTrackProgressFast(tr);
+
+        try {
+          let decoded = await decodeTrackBuffer(tr);
+          tr.progress = 35;
+          updateTrackProgressFast(tr);
+
+          const isManual = tr.mode === 'manual';
+          const r = factorOf(isManual ? tr.mp : tr.st);
+          const s = isManual ? tr.ms / 100 : r;
+          const gainVal = Math.max(0.25, Math.min(3, tr.vol / 100));
+          const fmt = tr.fmt || formatSelect.value;
+
+          // Exact Nomen Audio 48kHz stereo pipeline (or 22kHz mono when WAV Turbo is chosen for 90+ speed)
+          const targetSR = fmt === 'wav-fast' ? 22050 : 48000;
+          const targetCh = fmt === 'wav-fast' ? 1 : 2;
+          const resampledLen = Math.max(1, Math.ceil((decoded.duration / r) * targetSR));
+
+          const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const offline = new OfflineCtx(targetCh, resampledLen, targetSR);
+          const src = offline.createBufferSource();
+          src.buffer = decoded;
+          src.playbackRate.value = r; // Exact equivalent of asetrate=48000*r + aresample=48000
+
+          const gain = offline.createGain();
+          gain.gain.value = gainVal; // Exact equivalent of volume=vol/100
+          src.connect(gain);
+          gain.connect(offline.destination);
+          src.start(0);
+
+          let rendered = await offline.startRendering();
+          decoded = null; // Free decoded source PCM immediately to keep RAM tiny
+
+          if (isManual && Math.abs(s / r - 1) > 0.005) {
+            rendered = timeStretchBuffer(rendered, s / r); // Exact equivalent of atempo(s/r)
+          }
+          const outDur = rendered.duration;
+
+          tr.progress = 72;
+          updateTrackProgressFast(tr);
+
+          const workers = poolSize || getSafeWorkerCount();
+          let blob, ext;
+          try {
+            const res = await encoderPool.encode(rendered, fmt, workers);
+            blob = res.blob;
+            ext = res.ext;
+          } catch (workerErr) {
+            // Graceful fallback to main thread if Workers are blocked
+            updateEngineBadge('Main Fallback');
+            if (fmt === 'mp3') {
+              const res = await encodeMp3BufferFallback(rendered);
+              blob = res.blob;
+              ext = res.ext;
+            } else {
+              blob = encodeWavBuffer(rendered, fmt === 'wav-fast');
+              ext = 'wav';
+            }
+          }
+          rendered = null; // Free rendered PCM immediately
+
+          if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
+          const outUrl = URL.createObjectURL(blob);
+          const efStr = effOf(r);
+          const trIdx = Math.max(0, state.tracks.indexOf(tr));
+          const usedNames = new Set(
+            state.tracks
+              .filter((o) => o !== tr && o.outName)
+              .map((o) => o.outName.replace(/\.[^.]+$/, '').toLowerCase())
+          );
+          const safeInfo = computeRobloxSafeName(tr.name, ext, efStr, trIdx, usedNames);
+          const outName = safeInfo.outName;
+          tr.previewOutName = outName;
+          tr.safeChanged = safeInfo.changed;
+          tr.safeReasons = safeInfo.reasons;
+
+          tr.blob = blob;
+          tr.outUrl = outUrl;
+          tr.outName = outName;
+          tr.outDur = outDur;
+          tr.outFmt = ext;
+          tr.status = 'done';
+          tr.progress = 100;
+
+          const hid = 'h_' + Date.now() + '_' + tr.id;
+          sessionFiles.set(hid, { url: outUrl, filename: outName });
+          state.history.unshift({
+            hid,
+            t: Date.now(),
+            name: tr.name,
+            effectSpeed: efStr,
+            semitones: +(12 * Math.log2(r)).toFixed(1),
+            speed: isManual ? +s.toFixed(2) : null
+          });
+          if (!state.batchRunning) {
+            saveHistory();
+            updateBatchButtons();
+          }
+          updateTrackCardUI(tr.id);
+        } catch (err) {
+          tr.status = 'failed';
+          tr.errorMsg = err && err.message ? err.message : 'Conversion failed';
+          updateTrackCardUI(tr.id);
+          if (!state.batchRunning) updateBatchButtons();
+        }
+      }
+
+      // ---------- Parallel Multi-Core Turbo Batch Queue ----------
+      async function runBatchConvert() {
+        const pending = state.tracks.filter((t) => t.status !== 'done');
+        if (!pending.length) { toast('All tracks are already converted!'); return; }
+        stopPreview();
+        state.batchRunning = true;
+        state.batchPaused = false;
+        state.batchCancelled = false;
+
+        const maxWorkers = getSafeWorkerCount();
+        updateEngineBadge('Worker Pool');
+        const total = pending.length;
+        let completed = 0;
+        let cursor = 0;
+        const startedAt = performance.now();
+
+        batchProgressEl.classList.add('visible');
+        bpPauseBtn.textContent = 'Pause';
+        updateBatchButtons();
+
+        let rafPending = false;
+        const refreshBar = () => {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            rafPending = false;
+            const elapsed = Math.max(0.1, (performance.now() - startedAt) / 1000);
+            const rate = completed / elapsed;
+            const rem = total - completed;
+            bpTitle.textContent = state.batchPaused ? 'Paused' : 'Multi-core turbo converting (' + maxWorkers + '×)...';
+            bpCount.textContent = completed + ' / ' + total + ' done';
+            bpRate.textContent = rate.toFixed(2) + ' tracks/s';
+            bpEta.textContent = rem > 0 && rate > 0 ? 'ETA ' + fmtTime(rem / rate) : 'Finishing...';
+            bpBarFill.style.width = Math.round((completed / total) * 100) + '%';
+            $('consoleQueueStat').textContent = 'Batch ' + completed + '/' + total;
+          });
+        };
+        refreshBar();
+
+        async function worker() {
+          while (!state.batchCancelled) {
+            while (state.batchPaused && !state.batchCancelled) {
+              await new Promise((r) => setTimeout(r, 150));
+            }
+            if (state.batchCancelled) break;
+            const i = cursor++;
+            if (i >= total) break;
+            await convertSingleTrack(pending[i], maxWorkers);
+            completed++;
+            refreshBar();
+          }
+        }
+
+        await Promise.all(Array.from({ length: Math.min(maxWorkers, total) }, () => worker()));
+        state.batchRunning = false;
+        state.batchPaused = false;
+        saveHistory(); // Single batched localStorage write instead of 90 synchronous writes!
+        const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
+        toast(state.batchCancelled ? 'Stopped at ' + completed + '/' + total : 'Converted ' + completed + ' tracks in ' + secs + 's!');
+        $('consoleQueueStat').textContent = state.batchCancelled ? 'Stopped' : 'Done (' + secs + 's)';
+        setTimeout(() => { if (!state.batchRunning) batchProgressEl.classList.remove('visible'); }, 2200);
+        updateBatchButtons();
+      }
+
+      // ---------- Instant Pure-JS ZIP (STORE) ----------
+      const crcTable = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      async function downloadAllAsZip() {
+        const done = state.tracks.filter((t) => t.status === 'done' && t.blob);
+        if (!done.length) { toast('Convert at least one track first'); return; }
+        toast('Building ZIP for ' + done.length + ' tracks...');
+        const enc = new TextEncoder();
+        refreshAllTrackOutputNames();
+        const cfgLines = done.map((t) => {
+          const r = factorOf(t.mode === 'manual' ? t.mp : t.st);
+          return t.outName + '  |  original = ' + t.name + '  |  effectSpeed = ' + effOf(r) + '  |  shift = ' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st';
+        });
+        const entries = [{ name: 'NekoDJ_Config.txt', bytes: enc.encode(cfgLines.join('\n') + '\n') }];
+        for (let idx = 0; idx < done.length; idx++) {
+          const tr = done[idx];
+          entries.push({ name: tr.outName, bytes: new Uint8Array(await tr.blob.arrayBuffer()) });
+          if ((idx & 7) === 7) await new Promise((r) => setTimeout(r, 0));
+        }
+
+        const localParts = [], centralParts = [];
+        let offset = 0;
+        for (const e of entries) {
+          const nb = enc.encode(e.name), data = e.bytes, crc = crc32(data), sz = data.length;
+          const lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+          lv.setUint32(14, crc, true); lv.setUint32(18, sz, true); lv.setUint32(22, sz, true);
+          lv.setUint16(26, nb.length, true); new Uint8Array(lh, 30).set(nb);
+          localParts.push(new Uint8Array(lh), data);
+
+          const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true); cv.setUint32(20, sz, true); cv.setUint32(24, sz, true);
+          cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(nb);
+          centralParts.push(new Uint8Array(ch));
+          offset += 30 + nb.length + sz;
+        }
+        let cSize = 0;
+        for (const p of centralParts) cSize += p.length;
+        const eocd = new ArrayBuffer(22), ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true); ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+
+        const zipBlob = new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+        triggerDownload(URL.createObjectURL(zipBlob), 'NomenAudio_NekoDJ_Batch_' + done.length + '.zip', true);
+        toast('Downloaded ZIP (' + done.length + ' tracks + NekoDJ_Config.txt)');
+      }
+
+      function triggerDownload(url, filename, revokeAfter) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (revokeAfter) setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      // ---------- Render Track Cards ----------
+      function updateBatchButtons() {
+        const total = state.tracks.length;
+        const done = state.tracks.filter((t) => t.status === 'done').length;
+        const pending = total - done;
+        trackSummaryEl.textContent = total === 0
+          ? 'No tracks yet'
+          : total + (total === 1 ? ' track' : ' tracks') + ' · ' + done + ' done' + (pending ? ' · ' + pending + ' ready' : '');
+        convertAllBtn.disabled = total === 0 || state.batchRunning || pending === 0;
+        convertAllBtn.textContent = pending > 1 ? 'Convert all (' + pending + ')' : 'Convert all';
+        downloadZipBtn.disabled = done === 0;
+        copyAllCfgBtn.disabled = total === 0;
+        clearTracksBtn.disabled = total === 0 || state.batchRunning;
+      }
+
+      function buildJobHTML(tr) {
+        const isManual = tr.mode === 'manual';
+        const r = factorOf(isManual ? tr.mp : tr.st);
+        const s = isManual ? tr.ms / 100 : r;
+        const ef = effOf(r);
+        const outDur = tr.dur > 0 ? tr.dur / s : 0;
+        const over7 = outDur > LIMIT_S;
+        const isPlaying = state.playingId === tr.id;
+        const stateLabel = tr.status === 'converting' ? 'CONVERTING ' + tr.progress + '%'
+          : tr.status === 'done' ? 'DONE'
+          : tr.status === 'failed' ? 'FAILED'
+          : over7 ? 'OVER 7:00' : 'READY';
+
+        return `
+          <div class="job-top">
+            <button type="button" class="play-btn" data-action="play" aria-label="${isPlaying ? 'Stop preview' : 'Preview'}">${isPlaying ? '■' : '▶'}</button>
+            <div class="job-id">
+              <div class="job-name" title="${escapeHtml(tr.name)}">${escapeHtml(tr.name)}</div>
+              <div class="job-sub">${tr.dur > 0 ? fmtTime(tr.dur) + ' → ' + fmtTime(outDur) + ' · ' : ''}${fmtSize(tr.size)} · effectSpeed <b style="color:var(--accent-hi)">${ef}</b> (${sgn(isManual ? tr.mp : tr.st)} st)</div>
+              ${(() => {
+                const expName = tr.outName || tr.previewOutName || '';
+                if (!expName) return '';
+                const pill = tr.safeChanged
+                  ? `<span class="safe-pill fixed" title="${escapeHtml((tr.safeReasons || []).join(' · '))}">ROBLOX-SAFE RENAMED</span>`
+                  : `<span class="safe-pill ok">ROBLOX-SAFE</span>`;
+                return `<div class="safe-export-line" title="Export filename: ${escapeHtml(expName)}">Export: <b>${escapeHtml(expName)}</b>${pill}</div>`;
+              })()}
+            </div>
+            <div class="job-state">${stateLabel}</div>
+            <button type="button" class="x-btn" data-action="remove" aria-label="Remove track">✕</button>
+          </div>
+
+          ${tr.autoWarn !== null ? `<div class="stage-warn">Long track: it needs <b>${sgn(tr.autoWarn)} st</b> or more to land under 7:00. Already set for you.</div>` : ''}
+
+          <div class="wave-bar" data-action="seek">
+            <div class="wave-fill" data-wfill="${tr.id}"></div>
+            <div class="wave-meta">
+              <span data-wcur="${tr.id}">0:00</span>
+              <span>${tr.outUrl ? 'Previewing converted file' : (isManual ? 'Manual: ' + sgn(tr.mp) + ' st · ' + s.toFixed(2) + '×' : 'Linked: ' + sgn(tr.st) + ' st · ' + r.toFixed(2) + '×')}</span>
+              <span>${tr.dur > 0 ? fmtTime(outDur) : '--:--'}</span>
+            </div>
+          </div>
+
+          <div class="stage-ctls">
+            <div class="stage-row">
+              <div class="seg">
+                <button type="button" class="${!isManual ? 'on' : ''}" data-action="mode" data-val="linked">LINKED</button>
+                <button type="button" class="${isManual ? 'on' : ''}" data-action="mode" data-val="manual">MANUAL</button>
+              </div>
+              ${!isManual ? `
+                <div class="slider-field">
+                  <div class="slider-field-head">
+                    <span>SHIFT <b>${sgn(tr.st)} st</b> · ${r.toFixed(2)}×</span>
+                    <span style="color:${over7 ? 'var(--amber)' : 'var(--green)'}">${tr.dur > 0 ? 'out ' + fmtTime(outDur) + (over7 ? ' OVER 7:00' : '') : ''}</span>
+                  </div>
+                  <input type="range" min="-12" max="40" step="0.5" value="${tr.st}" data-action="st" />
+                </div>
+              ` : `
+                <div class="slider-field">
+                  <div class="slider-field-head"><span>PITCH <b>${sgn(tr.mp)} st</b></span></div>
+                  <input type="range" min="-12" max="40" step="0.5" value="${tr.mp}" data-action="mp" />
+                </div>
+                <div class="slider-field">
+                  <div class="slider-field-head"><span>SPEED <b>${(tr.ms / 100).toFixed(2)}×</b></span></div>
+                  <input type="range" min="50" max="200" step="1" value="${tr.ms}" data-action="ms" />
+                </div>
+              `}
+              <div class="val-box" data-action="copy-ef" title="Tap to copy effectSpeed">
+                <span>EFFECTSPEED</span>
+                <b>${ef}</b>
+              </div>
+            </div>
+
+            <div class="stage-row">
+              <div class="slider-field">
+                <div class="slider-field-head"><span>VOLUME <b>${Math.round(tr.vol)}%</b></span></div>
+                <input type="range" min="25" max="300" step="5" value="${tr.vol}" data-action="vol" />
+              </div>
+              <div class="seg">
+                <button type="button" class="${tr.fmt === 'mp3' ? 'on' : ''}" data-action="fmt" data-val="mp3">MP3</button>
+                <button type="button" class="${tr.fmt === 'wav-fast' ? 'on' : ''}" data-action="fmt" data-val="wav-fast">WAV TURBO</button>
+                <button type="button" class="${tr.fmt === 'wav' ? 'on' : ''}" data-action="fmt" data-val="wav">WAV 48K</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="job-bar"><div class="job-bar-fill" style="width:${tr.progress}%"></div></div>
+
+          <div class="job-result">
+            <div class="job-actions">
+              ${tr.status === 'done'
+                ? `<button type="button" class="btn-sm green" data-action="download">Download .${escapeHtml(tr.outFmt)}</button>
+                   <button type="button" class="btn-sm ghost" data-action="convert">Re-convert</button>`
+                : `<button type="button" class="btn-sm accent" data-action="convert" ${tr.status === 'converting' ? 'disabled' : ''}>${tr.status === 'converting' ? 'Converting...' : 'Convert'}</button>`
+              }
+              <button type="button" class="btn-sm ghost" data-action="copy-ef">Copy ${ef}</button>
+            </div>
+            ${tr.status === 'done' ? `<span class="font-mono" style="font-size:11.5px;color:var(--dim)">${fmtTime(tr.outDur)} · ${fmtSize(tr.blob.size)} · ${tr.outFmt.toUpperCase()}</span>` : ''}
+          </div>
+          ${tr.errorMsg ? `<div class="job-err">${escapeHtml(tr.errorMsg)}</div>` : ''}
+        `;
+      }
+
+      function renderTrackList() {
+        refreshAllTrackOutputNames();
+        trackListEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (const tr of state.tracks) {
+          const el = document.createElement('div');
+          el.className = 'job ' + (tr.status === 'converting' ? 'busy' : tr.status === 'done' ? 'done' : tr.status === 'failed' ? 'failed' : '');
+          el.dataset.trackId = String(tr.id);
+          el.innerHTML = buildJobHTML(tr);
+          frag.appendChild(el);
+        }
+        trackListEl.appendChild(frag);
+        updateBatchButtons();
+      }
+
+      function updateTrackCardUI(id) {
+        const tr = state.tracks.find((t) => t.id === id);
+        const el = trackListEl.querySelector('[data-track-id="' + id + '"]');
+        if (!tr || !el) return;
+        el.className = 'job ' + (tr.status === 'converting' ? 'busy' : tr.status === 'done' ? 'done' : tr.status === 'failed' ? 'failed' : '');
+        el.innerHTML = buildJobHTML(tr);
+      }
+
+      // Event delegation
+      trackListEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.job');
+        if (!card) return;
+        const id = parseInt(card.dataset.trackId, 10);
+        const tr = state.tracks.find((t) => t.id === id);
+        if (!tr) return;
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const act = target.dataset.action;
+
+        if (act === 'play') togglePreview(id);
+        else if (act === 'seek') {
+          const rect = target.getBoundingClientRect();
+          togglePreview(id, Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
+        } else if (act === 'mode') {
+          tr.mode = target.dataset.val;
+          if (tr.status === 'done') tr.status = 'ready';
+          if (curAudioTrackId === id && curAudio) applyPreviewParams(curAudio, tr);
+          updateConsole(tr.mode === 'manual' ? tr.mp : tr.st, tr.mode === 'manual' ? tr.ms / 100 : factorOf(tr.st), tr.name);
+          updateTrackCardUI(id);
+          updateBatchButtons();
+        } else if (act === 'fmt') {
+          tr.fmt = target.dataset.val;
+          if (tr.status === 'done') tr.status = 'ready';
+          updateTrackCardUI(id);
+          updateBatchButtons();
+        } else if (act === 'copy-ef') {
+          const ef = effOf(factorOf(tr.mode === 'manual' ? tr.mp : tr.st));
+          copyText(ef, 'effectSpeed ' + ef);
+        } else if (act === 'convert') {
+          convertSingleTrack(tr);
+        } else if (act === 'download') {
+          if (tr.outUrl) triggerDownload(tr.outUrl, tr.outName, false);
+        } else if (act === 'remove') {
+          if (curAudioTrackId === id) stopPreview();
+          if (tr.srcUrl) URL.revokeObjectURL(tr.srcUrl);
+          if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
+          state.tracks = state.tracks.filter((t) => t.id !== id);
+          renderTrackList();
+        }
+      });
+
+      trackListEl.addEventListener('input', (e) => {
+        const card = e.target.closest('.job');
+        if (!card) return;
+        const id = parseInt(card.dataset.trackId, 10);
+        const tr = state.tracks.find((t) => t.id === id);
+        if (!tr) return;
+        const act = e.target.dataset.action;
+        if (!act) return;
+        const val = parseFloat(e.target.value);
+        if (act === 'st') tr.st = val;
+        else if (act === 'mp') tr.mp = val;
+        else if (act === 'ms') tr.ms = val;
+        else if (act === 'vol') tr.vol = val;
+        else return;
+
+        if (tr.status === 'done') tr.status = 'ready';
+        if (curAudioTrackId === id && curAudio) applyPreviewParams(curAudio, tr);
+
+        const isManual = tr.mode === 'manual';
+        const r = factorOf(isManual ? tr.mp : tr.st);
+        const s = isManual ? tr.ms / 100 : r;
+        const ef = effOf(r);
+        updateConsole(isManual ? tr.mp : tr.st, s, tr.name);
+
+        const valBox = card.querySelector('.val-box b');
+        if (valBox) valBox.textContent = ef;
+        const fieldHead = e.target.closest('.slider-field');
+        if (fieldHead) {
+          const b = fieldHead.querySelector('.slider-field-head b');
+          if (act === 'st' && b) b.textContent = sgn(tr.st) + ' st';
+          if (act === 'mp' && b) b.textContent = sgn(tr.mp) + ' st';
+          if (act === 'ms' && b) b.textContent = (tr.ms / 100).toFixed(2) + '×';
+          if (act === 'vol' && b) b.textContent = Math.round(tr.vol) + '%';
+        }
+      });
+
+      trackListEl.addEventListener('change', (e) => {
+        const card = e.target.closest('.job');
+        if (card && e.target.matches('input[type="range"]')) {
+          updateTrackCardUI(parseInt(card.dataset.trackId, 10));
+          updateBatchButtons();
+        }
+      });
+
+      // ---------- Modals ----------
+      function openModal(id) {
+        if (id === 'histOverlay') renderHistoryModal();
+        if (id === 'rbxOverlay') {
+          $('rbxKey').value = state.roblox.key || '';
+          $('rbxId').value = state.roblox.id || '';
+          document.querySelectorAll('[data-creator]').forEach((b) => b.classList.toggle('on', b.dataset.creator === state.roblox.type));
+        }
+        $(id).classList.add('open');
+      }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      function renderHistoryModal() {
+        const list = $('histList');
+        if (!state.history.length) {
+          list.innerHTML = '<div style="text-align:center;color:var(--dim);padding:22px 0;font-size:13px;">Nothing yet. Convert a track first.</div>';
+          return;
+        }
+        list.innerHTML = state.history.map((item) => {
+          const live = sessionFiles.get(item.hid);
+          const dt = item.t ? new Date(item.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="hist-row">
+              <div style="min-width:0;flex:1;">
+                <div class="hist-name">${escapeHtml(item.name)}</div>
+                <div class="hist-meta">${escapeHtml(dt)} · ${sgn(item.semitones || 0)} st${item.speed ? ' · ' + (+item.speed).toFixed(2) + '× speed' : ''}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-sm ghost" data-hcopy="${escapeHtml(item.effectSpeed)}">value ${escapeHtml(item.effectSpeed)}</button>
+                ${live ? `<button type="button" class="btn-sm green" data-hdl="${escapeHtml(item.hid)}">Download</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      $('histList').addEventListener('click', (e) => {
+        const cp = e.target.closest('[data-hcopy]');
+        if (cp) return copyText(cp.dataset.hcopy, 'effectSpeed ' + cp.dataset.hcopy);
+        const dl = e.target.closest('[data-hdl]');
+        if (dl) {
+          const rec = sessionFiles.get(dl.dataset.hdl);
+          if (rec) triggerDownload(rec.url, rec.filename, false);
+        }
+      });
+
+      // ---------- Wire Up Global Controls ----------
+      $('heroChooseBtn').addEventListener('click', () => { $('workspace').scrollIntoView({ behavior: 'smooth' }); fileInput.click(); });
+      $('browseInnerBtn').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+      $('loadDemoBtn').addEventListener('click', (e) => { e.stopPropagation(); addDemoTracks(1); });
+      $('loadDemoBatchBtn').addEventListener('click', (e) => { e.stopPropagation(); addDemoTracks(10); });
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+      fileInput.addEventListener('change', (e) => { addFiles(e.target.files); fileInput.value = ''; });
+
+      formatSelect.addEventListener('change', () => {
+        const f = formatSelect.value;
+        for (const tr of state.tracks) {
+          if (tr.status !== 'converting') {
+            tr.fmt = f;
+            if (tr.status === 'done') tr.status = 'ready';
+          }
+        }
+        renderTrackList();
+      });
+
+      convertAllBtn.addEventListener('click', runBatchConvert);
+      downloadZipBtn.addEventListener('click', downloadAllAsZip);
+      copyAllCfgBtn.addEventListener('click', () => {
+        if (!state.tracks.length) return;
+        const lines = state.tracks.map((t) => {
+          const r = factorOf(t.mode === 'manual' ? t.mp : t.st);
+          return t.name + ' -> effectSpeed = ' + effOf(r) + ' (' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st)';
+        });
+        copyText(lines.join('\n'), state.tracks.length + ' NekoDJ configs');
+      });
+
+      const applyAllShift = (mode) => {
+        if (mode !== 'auto') state.defaultShift = mode;
+        if (!state.tracks.length) {
+          if (mode !== 'auto') updateConsole(mode, factorOf(mode), 'Default NekoDJ shift: ' + sgn(mode) + ' st · synced with all new tracks');
+          return;
+        }
+        for (const tr of state.tracks) {
+          if (tr.status === 'converting') continue;
+          tr.mode = 'linked';
+          tr.st = mode === 'auto' ? (autoShiftFor(tr.dur, 4.0) || 4.0) : mode;
+          if (tr.status === 'done') tr.status = 'ready';
+        }
+        renderTrackList();
+        const showSt = mode === 'auto' ? state.tracks[0].st : mode;
+        updateConsole(showSt, factorOf(showSt), 'Applied ' + (mode === 'auto' ? 'Auto <7:00' : sgn(mode) + ' st') + ' to all ' + state.tracks.length + ' tracks');
+        toast('Applied ' + (mode === 'auto' ? 'Auto <7:00' : sgn(mode) + ' st (effectSpeed ' + effOf(factorOf(mode)) + ')') + ' to all tracks');
+      };
+      $('applyAll4').addEventListener('click', () => applyAllShift(4.0));
+      $('applyAll5').addEventListener('click', () => applyAllShift(5.0));
+      $('applyAll6').addEventListener('click', () => applyAllShift(6.0));
+      $('applyAllAuto').addEventListener('click', () => applyAllShift('auto'));
+
+      toggleCompactBtn.addEventListener('click', () => {
+        state.compact = !state.compact;
+        toggleCompactBtn.classList.toggle('active', state.compact);
+        trackListEl.classList.toggle('compact', state.compact);
+      });
+      clearTracksBtn.addEventListener('click', () => {
+        stopPreview();
+        for (const tr of state.tracks) {
+          if (tr.srcUrl) URL.revokeObjectURL(tr.srcUrl);
+          if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
+        }
+        state.tracks = [];
+        renderTrackList();
+        toast('Queue cleared');
+      });
+
+      bpPauseBtn.addEventListener('click', () => {
+        state.batchPaused = !state.batchPaused;
+        bpPauseBtn.textContent = state.batchPaused ? 'Resume' : 'Pause';
+        bpTitle.textContent = state.batchPaused ? 'Paused' : 'Turbo batch converting...';
+      });
+      bpCancelBtn.addEventListener('click', () => { state.batchCancelled = true; state.batchPaused = false; });
+
+      $('histBtn').addEventListener('click', () => openModal('histOverlay'));
+      $('histCloseBtn').addEventListener('click', () => closeModal('histOverlay'));
+      $('histCloseX').addEventListener('click', () => closeModal('histOverlay'));
+      $('histClearBtn').addEventListener('click', () => { state.history = []; saveHistory(); renderHistoryModal(); toast('History cleared'); });
+
+      $('rbxBtn').addEventListener('click', () => openModal('rbxOverlay'));
+      $('rbxCloseBtn').addEventListener('click', () => closeModal('rbxOverlay'));
+      $('rbxCloseX').addEventListener('click', () => closeModal('rbxOverlay'));
+      document.querySelectorAll('[data-creator]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.roblox.type = b.dataset.creator;
+          document.querySelectorAll('[data-creator]').forEach((x) => x.classList.toggle('on', x === b));
+        });
+      });
+      $('rbxSaveBtn').addEventListener('click', () => {
+        state.roblox.key = $('rbxKey').value.trim();
+        state.roblox.id = $('rbxId').value.trim().replace(/\D/g, '');
+        saveRoblox();
+        closeModal('rbxOverlay');
+        toast('Roblox setup saved');
+      });
+
+      document.querySelectorAll('.modal-overlay').forEach((ov) => {
+        ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      });
+
+      loadStorage();
+      updateConsole(state.defaultShift);
+      updateBatchButtons();
+    })();
+  </script>
+</body>
+</html>
