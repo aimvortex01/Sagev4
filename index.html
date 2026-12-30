@@ -890,6 +890,169 @@
       .console-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .metric-box .m-val { font-size: 17px; }
     }
+  
+    .safe-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
+
+    .safe-pill.ok{background:rgba(34,197,94,.14);color:var(--green);border:1px solid rgba(34,197,94,.32)}
+    .safe-pill.fixed{background:rgba(245,158,11,.16);color:var(--amber);border:1px solid rgba(245,158,11,.38)}
+    .safe-export-line{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .safe-export-line b{color:var(--text);font-weight:600}
+
+    /* Check Risk System */
+    .btn-risk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(248, 113, 113, 0.2));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .btn-risk:hover { background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(248, 113, 113, 0.3)); border-color: var(--amber); transform: translateY(-1px); }
+    .btn-risk:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    .risk-panel {
+      display: none;
+      background: linear-gradient(160deg, rgba(24, 19, 41, 0.96), rgba(17, 13, 29, 0.98));
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+    .risk-panel.visible { display: block; }
+    .risk-panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .risk-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--head);
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .risk-strip-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+    }
+    .risk-tabs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .risk-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--dim);
+      transition: all 0.14s;
+    }
+    .risk-tab:hover { border-color: var(--border2); color: var(--text); }
+    .risk-tab.active { background: rgba(143, 111, 247, 0.22); border-color: var(--accent); color: var(--text); }
+    .risk-tab.red.active, .risk-tab.red:hover { background: var(--red-bg); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+    .risk-tab.yellow.active, .risk-tab.yellow:hover { background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .risk-tab.green.active, .risk-tab.green:hover { background: var(--green-bg); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .risk-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+    .risk-dot.yellow { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+    .risk-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    .risk-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-sm.red-act { background: rgba(248, 113, 113, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .btn-sm.red-act:hover { background: rgba(248, 113, 113, 0.3); }
+    .btn-sm.amber-act { background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.48); color: #fde68a; }
+    .btn-sm.amber-act:hover { background: rgba(251, 191, 36, 0.28); }
+    .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .job.risk-red { border-left: 4px solid var(--red); background: linear-gradient(90deg, rgba(248, 113, 113, 0.07), var(--surface) 28%); }
+    .job.risk-yellow { border-left: 4px solid var(--amber); background: linear-gradient(90deg, rgba(251, 191, 36, 0.07), var(--surface) 28%); }
+    .job.risk-green { border-left: 4px solid var(--green); }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .risk-badge.red { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .risk-badge.yellow { background: var(--amber-bg); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .risk-badge.green { background: var(--green-bg); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .risk-badge.dup { background: rgba(143, 111, 247, 0.18); color: var(--accent-hi); border: 1px solid rgba(143, 111, 247, 0.45); }
+
+    .risk-reason-bar {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .risk-reason-bar .r-msg.red { color: #fca5a5; }
+    .risk-reason-bar .r-msg.yellow { color: #fde68a; }
+    .risk-reason-bar .r-msg.green { color: #6ee7b7; }
+    .bl-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 36vh;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+    .bl-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--red-bg);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .bl-tag button { color: #fca5a5; font-weight: 700; padding: 0 2px; }
+    .bl-tag button:hover { color: #fff; }
+
   </style>
 </head>
 <body id="top">
@@ -900,6 +1063,10 @@
         <span>NOMEN<span class="dot">.</span>AUDIO</span>
       </a>
       <div class="nav-actions">
+        <button id="blBtn" class="nav-btn" type="button" title="Custom Moderation Blacklist">
+          <span>Blacklist</span>
+          <span id="blCount" class="pill-count">1</span>
+        </button>
         <button id="histBtn" class="nav-btn" type="button">
           <span>History</span>
           <span id="histCount" class="pill-count">0</span>
@@ -991,6 +1158,7 @@
             <div id="trackSummary" class="ws-subtitle">No tracks yet</div>
           </div>
           <div class="ws-actions">
+            <button id="checkRiskBtn" class="btn-risk" type="button" disabled>🛡 Check Risk</button>
             <button id="downloadZipBtn" class="btn-secondary" type="button" disabled style="padding:9px 14px;font-size:13px;">Download all (.zip)</button>
             <button id="copyAllCfgBtn" class="btn-secondary" type="button" disabled style="padding:9px 14px;font-size:13px;">Copy all configs</button>
             <button id="convertAll" class="btn-primary" type="button" disabled style="padding:9px 16px;font-size:13px;">Convert all</button>
@@ -1013,6 +1181,18 @@
               <option value="6">6× Fast</option>
               <option value="8">8× Ultra</option>
             </select>
+            <span class="field-label">Roblox Name</span>
+            <select id="safeNameSelect" class="select-ctrl" aria-label="Roblox-safe filename mode">
+              <option value="smart" selected>Auto-Safe (Fix Risky Words)</option>
+              <option value="neutral">Max Safe (Track_001)</option>
+              <option value="original">Original + NekoDJ Tag</option>
+            </select>
+            <span class="field-label">ZIP Mode</span>
+            <select id="zipSplitSelect" class="select-ctrl" aria-label="Safe batch ZIP split">
+              <option value="single" selected>Single ZIP + song_map</option>
+              <option value="split10">Safe Batches (10/ZIP)</option>
+            </select>
+            <button type="button" class="chip-btn active" id="clipGuardBtn" title="Soft-limits loud/clipping peaks to prevent Roblox Disruptive Audio flags">Clip Guard: ON</button>
           </div>
           <div class="batch-group">
             <span class="field-label">Apply to all:</span>
@@ -1065,6 +1245,31 @@
             <button type="button" id="browseInnerBtn" class="btn-sm accent">Select files</button>
             <button type="button" id="loadDemoBtn" class="btn-sm ghost">Load 1 demo track</button>
             <button type="button" id="loadDemoBatchBtn" class="btn-sm ghost">Load 10 demo tracks (speed test)</button>
+          </div>
+        </div>
+
+        <div id="riskPanel" class="risk-panel" aria-live="polite">
+          <div class="risk-panel-top">
+            <div class="risk-panel-title">
+              <span>🛡 Moderation Risk Scanner</span>
+              <span id="riskSummaryText" class="font-mono" style="font-size:12px;color:var(--dim);font-weight:500;">Not scanned yet</span>
+            </div>
+            <span id="riskStripBadge" class="risk-strip-note">ID3 &amp; Cover Art Auto-Strip: ON</span>
+          </div>
+          <div class="risk-tabs">
+            <button type="button" class="risk-tab active" data-rfilter="all">All (<span id="rcAll">0</span>)</button>
+            <button type="button" class="risk-tab red" data-rfilter="red"><span class="risk-dot red"></span>Red · High Risk (<span id="rcRed">0</span>)</button>
+            <button type="button" class="risk-tab yellow" data-rfilter="yellow"><span class="risk-dot yellow"></span>Yellow · Caution (<span id="rcYellow">0</span>)</button>
+            <button type="button" class="risk-tab green" data-rfilter="green"><span class="risk-dot green"></span>Green · Safe (<span id="rcGreen">0</span>)</button>
+            <button type="button" class="risk-tab" data-rfilter="dup">Duplicates (<span id="rcDup">0</span>)</button>
+          </div>
+          <div class="risk-actions">
+            <button type="button" id="removeRedBtn" class="btn-sm red-act" disabled>Remove Red Only</button>
+            <button type="button" id="removeRedYellowBtn" class="btn-sm amber-act" disabled>Remove Red + Yellow</button>
+            <button type="button" id="removeDupBtn" class="btn-sm ghost" disabled>Remove Duplicates</button>
+            <button type="button" id="sortRiskBtn" class="btn-sm ghost">Sort Red → Yellow → Green</button>
+            <button type="button" id="exportYellowZipBtn" class="btn-sm ghost" disabled title="Export converted Yellow tracks separately to test on an alt account">Alt Test Yellow (.zip)</button>
+            <button type="button" id="copyMapBtn" class="btn-sm ghost">Copy song_map.txt</button>
           </div>
         </div>
 
@@ -1160,6 +1365,26 @@
     </div>
   </div>
 
+  <!-- Custom Blacklist Modal -->
+  <div id="blOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="blTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="blTitle">Custom Risk Blacklist</h3>
+        <button type="button" class="btn-sm ghost" id="blCloseX">Close</button>
+      </div>
+      <p class="modal-desc">Any song or keyword here is instantly marked <b>RED (High Risk)</b> when you click Check Risk. Saved in this browser.</p>
+      <div class="form-group" style="display:flex;gap:8px;">
+        <input type="text" id="blInput" class="input-ctrl" placeholder="Add song name or keyword (e.g. bairan, weapon)" />
+        <button type="button" id="blAddBtn" class="btn-sm accent" style="flex-shrink:0;">Add</button>
+      </div>
+      <div id="blList" class="bl-tag-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="blResetBtn" class="btn-sm danger">Reset defaults</button>
+        <button type="button" id="blCloseBtn" class="btn-sm accent">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
   <script>
@@ -1189,6 +1414,7 @@
       }
 
       // ---------- State ----------
+      const DEFAULT_BLACKLIST = ['bairan', 'illegal weapon', 'hook up song', 'brown rang', 'goli mare'];
       const state = {
         defaultShift: 4.0, // Exact Nomen Audio default (+4.0 st)
         tracks: [],
@@ -1198,6 +1424,10 @@
         batchRunning: false,
         batchPaused: false,
         batchCancelled: false,
+        clipGuard: true,
+        riskScanned: false,
+        riskFilter: 'all',
+        blacklist: DEFAULT_BLACKLIST.slice(),
         history: [],
         roblox: { key: '', type: 'user', id: '' }
       };
@@ -1218,6 +1448,11 @@
       const clearTracksBtn = $('clearTracksBtn');
       const formatSelect = $('formatSelect');
       const concurrencySelect = $('concurrencySelect');
+      const safeNameSelect = $('safeNameSelect');
+      const zipSplitSelect = $('zipSplitSelect');
+      const clipGuardBtn = $('clipGuardBtn');
+      const checkRiskBtn = $('checkRiskBtn');
+      const riskPanelEl = $('riskPanel');
       const toggleCompactBtn = $('toggleCompactBtn');
       const batchProgressEl = $('batchProgress');
       const bpTitle = $('bpTitle');
@@ -1235,7 +1470,16 @@
           if (h) state.history = JSON.parse(h) || [];
           const r = localStorage.getItem('nomen_rbx');
           if (r) state.roblox = Object.assign(state.roblox, JSON.parse(r));
+          const bl = localStorage.getItem('nomen_blacklist');
+          if (bl) {
+            const parsed = JSON.parse(bl);
+            if (Array.isArray(parsed)) state.blacklist = parsed;
+          }
         } catch (e) {}
+        updateNavBadges();
+      }
+      function saveBlacklist() {
+        try { localStorage.setItem('nomen_blacklist', JSON.stringify(state.blacklist)); } catch (e) {}
         updateNavBadges();
       }
       function saveHistory() {
@@ -1248,6 +1492,7 @@
       }
       function updateNavBadges() {
         $('histCount').textContent = String(state.history.length);
+        if ($('blCount')) $('blCount').textContent = String(state.blacklist.length);
         $('rbxDot').classList.toggle('active', !!(state.roblox.key && state.roblox.id));
       }
 
@@ -1626,6 +1871,404 @@
       };
       updateEngineBadge('Worker Pool');
       concurrencySelect.addEventListener('change', () => updateEngineBadge('Worker Pool'));
+
+      // ---------- Roblox-Safe Auto-Renamer (prevents filename moderation flags) ----------
+      const ROBLOX_RISKY_WORDS = new Set([
+        // Dating / romance / relationship triggers
+        'love','lover','lovers','lovestory','romantic','romance','dating','date','kiss','kissing',
+        'crush','bf','gf','boyfriend','girlfriend','husband','wife','wedding','shaadi','shadi',
+        'ishq','pyaar','pyar','mohabbat','mahabbat','dil','dilruba','dilnasheen','jaan','jaanu',
+        'sanam','sajna','sajana','mehboob','mashooq','aashiq','aashiqui','bewafa','breakup',
+        'heartbreak','flirt','sexy','hot','sensual','intimate','bedroom','cuddle','hug','marry',
+        'marriage','valentine','couple','couples','bae','baby','babe','darling','sweetheart',
+        'honey','female','male','girl','boy','sad','heart','crush','affair','passion',
+        // Explicit / violence / substance / bypass triggers
+        'fuck','fucking','shit','bitch','ass','dick','pussy','porn','nsfw','xxx','18plus',
+        'explicit','uncensored','nude','naked','drug','drugs','weed','ganja','cocaine','meth',
+        'alcohol','drunk','vodka','whiskey','beer','wine','daaru','sharab','nasha','smoke',
+        'cigarette','vape','gun','guns','shoot','kill','killer','murder','blood','suicide',
+        'die','death','dead','hate','racist','bypass','bypassed','nekodj','nomen','pitched',
+        'nightcore','roblox','discord','youtube','spotify','tiktok','instagram','insta','telegram'
+      ]);
+
+      const NOISE_PHRASES_RE = /\b(official\s*music\s*video|official\s*lyric\s*video|official\s*lyrical\s*video|official\s*video|official\s*audio|official\s*visual\w*|music\s*video|lyric\s*video|lyrical\s*video|full\s*video|full\s*song|audio\s*song|sad\s*hindi\s*love\s*song|hindi\s*wedding\s*song|punjabi\s*sad\s*song|female\s*voice|male\s*voice|unplugged|sped\s*up|speed\s*up|slowed|reverb|nekodj|202\d|1080p|4k|hd|mp3|wav)\b/gi;
+
+      function computeRobloxSafeName(rawName, ext, efStr, trackIndex, usedSet) {
+        const mode = safeNameSelect ? safeNameSelect.value : 'smart';
+        const rawBase = (rawName || 'audio').replace(/\.[^.]+$/, '') || 'audio';
+        const idxPad = String(trackIndex + 1).padStart(2, '0');
+        const extClean = (ext || 'mp3').replace(/^\./, '');
+
+        if (mode === 'original') {
+          let candidate = rawBase + '_nekodj_' + efStr;
+          candidate = ensureUniqueBase(candidate, usedSet);
+          return { outName: candidate + '.' + extClean, changed: false, reasons: [] };
+        }
+
+        if (mode === 'neutral') {
+          const pad3 = String(trackIndex + 1).padStart(3, '0');
+          let candidate = ensureUniqueBase('Track_' + pad3, usedSet);
+          return { outName: candidate + '.' + extClean, changed: true, reasons: ['neutral ID'] };
+        }
+
+        // Smart Auto-Safe mode
+        const reasons = [];
+        let cleaned = rawBase;
+
+        // Strip _nekodj_0.794 style suffixes
+        if (/_?nekodj[_\-\s\d.]*/i.test(cleaned)) {
+          reasons.push('nekodj tag');
+          cleaned = cleaned.replace(/_?nekodj[_\-\s\d.]*/gi, ' ');
+        }
+        // Strip @handles and URLs
+        if (/@\w+|https?:\/\//i.test(cleaned)) {
+          reasons.push('@handle');
+          cleaned = cleaned.replace(/@\w+|https?:\/\/\S+/gi, ' ');
+        }
+        // Remove noise phrases & brackets/pipes metadata
+        const beforeNoise = cleaned;
+        cleaned = cleaned
+          .replace(/[\(\[\{][^)\]\}]*(official|video|audio|lyric|ft\.?|feat\.?|202\d|hd|4k|unplugged|nekodj|sad|love|wedding|voice)[^)\]\}]*[\)\]\}]/gi, ' ')
+          .replace(NOISE_PHRASES_RE, ' ');
+        if (cleaned !== beforeNoise) reasons.push('extra tags');
+
+        // Keep only first segment if pipe-separated YouTube title (e.g., "Aa Sama Le | Sad Hindi Love Song...")
+        if (/[|｜]/.test(cleaned)) {
+          const segs = cleaned.split(/[|｜]/).map((s) => s.trim()).filter(Boolean);
+          if (segs.length > 0) {
+            cleaned = segs[0];
+            reasons.push('trimmed title');
+          }
+        }
+
+        // Remove non-ASCII / emojis / punctuation -> clean words
+        const words = cleaned
+          .replace(/['’]/g, '')
+          .replace(/[^A-Za-z0-9]+/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+
+        const safeWords = [];
+        const flaggedWords = [];
+        for (const w of words) {
+          const low = w.toLowerCase();
+          if (ROBLOX_RISKY_WORDS.has(low) || /^18\+?$/.test(low)) {
+            flaggedWords.push(low);
+          } else if (low.length >= 1) {
+            safeWords.push(w.charAt(0).toUpperCase() + w.slice(1));
+          }
+        }
+
+        if (flaggedWords.length) {
+          reasons.push('risky: ' + [...new Set(flaggedWords)].slice(0, 3).join(', '));
+        }
+
+        let baseOut = '';
+        // If risky words were found AND few safe words remain, use a clean neutral Track name
+        if (flaggedWords.length > 0 && safeWords.length < 2) {
+          baseOut = 'Track_' + idxPad + '_Audio';
+        } else if (safeWords.length === 0) {
+          baseOut = 'Track_' + idxPad + '_Audio';
+          reasons.push('neutral fallback');
+        } else {
+          baseOut = safeWords.join('_').slice(0, 40).replace(/_+$/, '');
+          if (baseOut.length < 3) baseOut = 'Track_' + idxPad + '_Audio';
+        }
+
+        baseOut = ensureUniqueBase(baseOut, usedSet);
+        const outName = baseOut + '.' + extClean;
+        const changed = reasons.length > 0 || outName !== (rawBase + '.' + extClean);
+        return { outName, changed, reasons };
+      }
+
+      function ensureUniqueBase(base, usedSet) {
+        if (!usedSet) return base;
+        let cand = base;
+        let n = 2;
+        while (usedSet.has(cand.toLowerCase())) {
+          cand = base + '_' + n;
+          n++;
+        }
+        usedSet.add(cand.toLowerCase());
+        return cand;
+      }
+
+      function refreshAllTrackOutputNames() {
+        const used = new Set();
+        state.tracks.forEach((tr, idx) => {
+          const r = factorOf(tr.mode === 'manual' ? tr.mp : tr.st);
+          const efStr = effOf(r);
+          const ext = tr.outFmt || (tr.fmt === 'mp3' ? 'mp3' : 'wav');
+          const info = computeRobloxSafeName(tr.name, ext, efStr, idx, used);
+          tr.previewOutName = info.outName;
+          tr.safeChanged = info.changed;
+          tr.safeReasons = info.reasons;
+          if (tr.status === 'done') {
+            tr.outName = info.outName;
+            // Sync live session history entry if present
+            for (const [hid, rec] of sessionFiles.entries()) {
+              if (rec.url === tr.outUrl) rec.filename = tr.outName;
+            }
+          }
+        });
+      }
+
+      if (safeNameSelect) {
+        safeNameSelect.addEventListener('change', () => {
+          refreshAllTrackOutputNames();
+          renderTrackList();
+          const label = safeNameSelect.options[safeNameSelect.selectedIndex].text;
+          toast('Roblox naming: ' + label);
+        });
+      }
+
+      // ---------- CHECK RISK ENGINE (Title/Keyword + Blacklist + ID3/Art + 7-Min/Loud + Duplicates) ----------
+      const KNOWN_RISKY_TRACKS = [
+        { pattern: 'bairan', level: 'red', reason: 'Previously moderated on Roblox (Violence/Gore false positive)' },
+        { pattern: 'illegal weapon', level: 'red', reason: 'Weapon/gun title & lyrics' },
+        { pattern: 'hook up song', level: 'red', reason: 'Sexual/romantic policy trigger ("Hook Up")' },
+        { pattern: 'hookup song', level: 'red', reason: 'Sexual/romantic policy trigger ("Hook Up")' },
+        { pattern: 'pyar ki', level: 'red', reason: 'Sound-alike Hindi profanity chorus' },
+        { pattern: 'brown rang', level: 'red', reason: 'Alcohol + suggestive lyrics (frequently flagged)' },
+        { pattern: 'ankhiyon se goli mare', level: 'red', reason: 'Violence keyword ("Goli Mare")' },
+        { pattern: 'goli mare', level: 'red', reason: 'Violence keyword ("Goli Mare")' },
+        { pattern: 'azul', level: 'red', reason: 'Alcohol/tequila theme & suggestive lyrics' },
+        { pattern: 'taalibaani', level: 'red', reason: 'Sensitive/violent keyword trigger' },
+        { pattern: 'fine shyt', level: 'red', reason: 'Explicit slang in title' },
+        { pattern: 'eminem superman', level: 'red', reason: 'Explicit lyrics' },
+        { pattern: 'thrift shop', level: 'red', reason: 'Explicit lyrics' },
+        { pattern: 'no snitching', level: 'yellow', reason: 'Gang/aggressive rap theme' },
+        { pattern: 'same beef', level: 'yellow', reason: 'Aggressive rap theme' },
+        { pattern: 'kar gayi chull', level: 'yellow', reason: 'Party/alcohol slang lyrics' },
+        { pattern: 'tareefan', level: 'yellow', reason: 'Suggestive party lyrics' },
+        { pattern: 'goa beach', level: 'yellow', reason: 'Alcohol/party references' },
+        { pattern: 'gallan kardi', level: 'yellow', reason: 'Alcohol/club references' },
+        { pattern: 'gone girl', level: 'yellow', reason: 'Suggestive party lyrics' },
+        { pattern: 'she move it like', level: 'yellow', reason: 'Suggestive party lyrics' },
+        { pattern: 'dont be shy', level: 'yellow', reason: 'Suggestive lyrics' },
+        { pattern: 'besharmi ki height', level: 'yellow', reason: 'Suggestive lyrics' },
+        { pattern: 'humma song', level: 'yellow', reason: 'Sensual lyrics + rap' },
+        { pattern: 'ghana kasoota', level: 'yellow', reason: 'Aggressive slang/party rap' },
+        { pattern: 'laila main laila', level: 'yellow', reason: 'Sensual item song' },
+        { pattern: 'nashe si chadh gayi', level: 'yellow', reason: 'Intoxication keyword ("Nashe")' },
+        { pattern: 'psycho saiyaan', level: 'yellow', reason: 'Tricky keyword ("Psycho")' },
+        { pattern: 'coka 2', level: 'yellow', reason: 'ASR false-positive risk ("Coka" -> "Coke")' },
+        { pattern: 'chandigarh mein', level: 'yellow', reason: 'Mild party/alcohol lyrics' }
+      ];
+
+      const RED_KEYWORDS = [
+        'weapon','weapons','gun','guns','goli','bandook','rifle','pistol','ak47','ak 47',
+        'kill','killer','murder','blood','gore','suicide','shoot','shooting','terror','bomb',
+        'stab','knife','slaughter','hook up','hookup','fuck','fucking','shit','shyt','bitch',
+        'asshole','dick','pussy','porn','nsfw','xxx','nude','naked','slut','whore','bastard',
+        'motherfucker','chutiya','madarchod','bhenchod','harami','kamina','randi','maa ki',
+        'sex','sexy','cocaine','meth','heroin','weed','ganja','charas','marijuana','lsd',
+        'ecstasy','mdma','opium','drugs','drug','taalibaani','taliban','explicit','uncensored','18+'
+      ];
+
+      const YELLOW_KEYWORDS = [
+        'nashe','nasha','daaru','daru','sharab','sharaab','vodka','whisky','whiskey','tequila',
+        'beer','wine','booze','drunk','peg','shots','liquor','rum','gin','psycho','coka','koka',
+        'besharmi','chull','kharab','paagal','pagal','darkside','mafia','gang','gangster',
+        'snitch','snitching','beef','diss','phonk','earrape','bass boosted','sensual','intimate',
+        'kiss','kissing','bedroom','affair','bewafa','bad','club','party'
+      ];
+
+      function normalizeSongKey(name) {
+        return String(name || '')
+          .toLowerCase()
+          .replace(/\.[^.]+$/, '')
+          .replace(/[\(\[\{][^)\]\}]*[\)\]\}]/g, ' ')
+          .replace(/\b(official|music|video|lyric|lyrics|lyrical|full|song|audio|hd|4k|8k|mv|remastered|slowed|reverb|nekodj|202\d)\b/g, ' ')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim()
+          .replace(/\s+/g, ' ');
+      }
+
+      function hasWordMatch(haystack, kw) {
+        const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp('(?:^|\\b)' + esc + '(?:\\b|$)', 'i').test(haystack);
+      }
+
+      // Inspect first 64KB of raw MP3/audio file for ID3 tags & embedded APIC cover art
+      async function probeAudioMetadata(file) {
+        if (!file || typeof file.slice !== 'function') return { hasId3: false, hasCoverArt: false };
+        try {
+          const slice = await file.slice(0, 65536).arrayBuffer();
+          const bytes = new Uint8Array(slice);
+          const hasId3 = bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33; // "ID3"
+          let hasCoverArt = false;
+          if (hasId3) {
+            // Search for ASCII "APIC" or "PIC" frame inside ID3 header
+            for (let i = 10; i < bytes.length - 4; i++) {
+              if (bytes[i] === 0x41 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x49 && bytes[i + 3] === 0x43) {
+                hasCoverArt = true;
+                break;
+              }
+            }
+          }
+          return { hasId3, hasCoverArt };
+        } catch (e) {
+          return { hasId3: false, hasCoverArt: false };
+        }
+      }
+
+      async function runRiskCheck(silent) {
+        if (!state.tracks.length) {
+          if (!silent) toast('Add audio files first');
+          return;
+        }
+        state.riskScanned = true;
+        const historyKeys = new Set(state.history.map((h) => normalizeSongKey(h.name)).filter(Boolean));
+        const seenKeys = new Set();
+
+        // Fast parallel metadata probe for ID3/cover art
+        await Promise.all(state.tracks.map(async (tr) => {
+          if (tr.file && tr.metaProbed === undefined) {
+            const meta = await probeAudioMetadata(tr.file);
+            tr.hasId3 = meta.hasId3;
+            tr.hasCoverArt = meta.hasCoverArt;
+            tr.metaProbed = true;
+          }
+        }));
+
+        for (const tr of state.tracks) {
+          const rawNorm = String(tr.name || '').toLowerCase().replace(/[_.\-|]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const songKey = normalizeSongKey(tr.name);
+          const reasons = [];
+          let level = 'green';
+
+          // 1. Custom Blacklist check
+          for (const blTerm of state.blacklist) {
+            const term = String(blTerm || '').trim().toLowerCase();
+            if (term && rawNorm.includes(term)) {
+              level = 'red';
+              reasons.push('Blacklisted: "' + blTerm + '"');
+              break;
+            }
+          }
+
+          // 2. Known Risky Tracks check
+          for (const kt of KNOWN_RISKY_TRACKS) {
+            if (rawNorm.includes(kt.pattern)) {
+              if (kt.level === 'red') level = 'red';
+              else if (level === 'green') level = 'yellow';
+              reasons.push(kt.reason);
+              break;
+            }
+          }
+
+          // 3. Keyword Scanner (Red -> Yellow)
+          const redHits = [];
+          for (const kw of RED_KEYWORDS) {
+            if (hasWordMatch(rawNorm, kw)) redHits.push(kw);
+          }
+          if (redHits.length) {
+            level = 'red';
+            reasons.push('High-risk word: ' + redHits.slice(0, 3).join(', '));
+          }
+
+          const yellowHits = [];
+          for (const kw of YELLOW_KEYWORDS) {
+            if (hasWordMatch(rawNorm, kw)) yellowHits.push(kw);
+          }
+          if (yellowHits.length) {
+            if (level === 'green') level = 'yellow';
+            reasons.push('Caution word: ' + yellowHits.slice(0, 3).join(', '));
+          }
+
+          // 4. 7-Min Limit & Loud/Phonk Guard
+          const r = factorOf(tr.mode === 'manual' ? tr.mp : tr.st);
+          const s = tr.mode === 'manual' ? tr.ms / 100 : r;
+          const outDur = tr.dur > 0 ? tr.dur / s : 0;
+          if (outDur > LIMIT_S) {
+            if (level === 'green') level = 'yellow';
+            reasons.push('Over 7:00 limit (' + fmtTime(outDur) + ')');
+          }
+          if (/\b(phonk|earrape|bass\s*boost|distort)/i.test(rawNorm)) {
+            reasons.push(state.clipGuard ? 'Loud track (Clip Guard active)' : 'Loud track (turn Clip Guard ON)');
+          }
+
+          // 5. ID3 / Cover Art Detection
+          if (tr.hasCoverArt) {
+            reasons.push('Embedded cover art -> auto-stripped on convert');
+          } else if (tr.hasId3) {
+            reasons.push('ID3 tags -> auto-stripped on convert');
+          }
+
+          // 6. Duplicate & History Check
+          tr.isDuplicate = false;
+          tr.inHistory = false;
+          if (songKey && seenKeys.has(songKey)) {
+            tr.isDuplicate = true;
+          } else if (songKey) {
+            seenKeys.add(songKey);
+            if (historyKeys.has(songKey)) tr.inHistory = true;
+          }
+
+          tr.riskLevel = level;
+          tr.riskReasons = [...new Set(reasons)];
+        }
+
+        riskPanelEl.classList.add('visible');
+        updateRiskPanelCounts();
+        renderTrackList();
+        if (!silent) {
+          const reds = state.tracks.filter((t) => t.riskLevel === 'red').length;
+          const yellows = state.tracks.filter((t) => t.riskLevel === 'yellow').length;
+          const greens = state.tracks.filter((t) => t.riskLevel === 'green').length;
+          toast('Risk scan done: ' + reds + ' Red · ' + yellows + ' Yellow · ' + greens + ' Green');
+        }
+      }
+
+      function updateRiskPanelCounts() {
+        if (!state.riskScanned) {
+          riskPanelEl.classList.remove('visible');
+          return;
+        }
+        const total = state.tracks.length;
+        const reds = state.tracks.filter((t) => t.riskLevel === 'red').length;
+        const yellows = state.tracks.filter((t) => t.riskLevel === 'yellow').length;
+        const greens = state.tracks.filter((t) => t.riskLevel === 'green').length;
+        const dups = state.tracks.filter((t) => t.isDuplicate || t.inHistory).length;
+        const artCount = state.tracks.filter((t) => t.hasCoverArt || t.hasId3).length;
+        const yellowDone = state.tracks.filter((t) => t.riskLevel === 'yellow' && t.status === 'done' && t.blob).length;
+
+        $('rcAll').textContent = String(total);
+        $('rcRed').textContent = String(reds);
+        $('rcYellow').textContent = String(yellows);
+        $('rcGreen').textContent = String(greens);
+        $('rcDup').textContent = String(dups);
+        $('riskSummaryText').textContent = reds + ' Red · ' + yellows + ' Yellow · ' + greens + ' Green' + (dups ? ' · ' + dups + ' Dup' : '');
+        $('riskStripBadge').textContent = artCount > 0
+          ? artCount + ' file' + (artCount > 1 ? 's have' : ' has') + ' ID3/Art -> Auto-Stripped'
+          : 'ID3 & Cover Art Auto-Strip: ON';
+
+        $('removeRedBtn').disabled = reds === 0;
+        $('removeRedBtn').textContent = 'Remove Red Only (' + reds + ')';
+        $('removeRedYellowBtn').disabled = (reds + yellows) === 0;
+        $('removeRedYellowBtn').textContent = 'Remove Red + Yellow (' + (reds + yellows) + ')';
+        $('removeDupBtn').disabled = dups === 0;
+        $('removeDupBtn').textContent = 'Remove Duplicates (' + dups + ')';
+        $('exportYellowZipBtn').disabled = yellowDone === 0;
+        $('exportYellowZipBtn').textContent = yellowDone > 0 ? 'Alt Test Yellow (' + yellowDone + ' .zip)' : 'Alt Test Yellow (.zip)';
+
+        document.querySelectorAll('[data-rfilter]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.rfilter === state.riskFilter);
+        });
+      }
+
+      function buildSongMapText(list) {
+        refreshAllTrackOutputNames();
+        return list.map((t, i) => {
+          const outN = t.outName || t.previewOutName || ('Track_' + String(i + 1).padStart(3, '0') + '.mp3');
+          const r = factorOf(t.mode === 'manual' ? t.mp : t.st);
+          const riskTag = t.riskLevel ? '[' + t.riskLevel.toUpperCase() + '] ' : '';
+          return outN + '  ->  ' + riskTag + t.name + '  (effectSpeed=' + effOf(r) + ')';
+        }).join('\n') + '\n';
+      }
+
 
       // Inline Multi-Core Encoder Worker (Zero-Copy Transferables for MP3 192kbps & Fast WAV)
       const WORKER_SRC = `
@@ -2034,7 +2677,18 @@
           const gain = offline.createGain();
           gain.gain.value = gainVal; // Exact equivalent of volume=vol/100
           src.connect(gain);
-          gain.connect(offline.destination);
+          if (state.clipGuard && typeof offline.createDynamicsCompressor === 'function') {
+            const limiter = offline.createDynamicsCompressor();
+            limiter.threshold.value = -1.5;
+            limiter.knee.value = 3;
+            limiter.ratio.value = 12;
+            limiter.attack.value = 0.002;
+            limiter.release.value = 0.08;
+            gain.connect(limiter);
+            limiter.connect(offline.destination);
+          } else {
+            gain.connect(offline.destination);
+          }
           src.start(0);
 
           let rendered = await offline.startRendering();
@@ -2071,8 +2725,17 @@
           if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
           const outUrl = URL.createObjectURL(blob);
           const efStr = effOf(r);
-          const base = tr.name.replace(/\.[^.]+$/, '') || 'audio';
-          const outName = base + '_nekodj_' + efStr + '.' + ext;
+          const trIdx = Math.max(0, state.tracks.indexOf(tr));
+          const usedNames = new Set(
+            state.tracks
+              .filter((o) => o !== tr && o.outName)
+              .map((o) => o.outName.replace(/\.[^.]+$/, '').toLowerCase())
+          );
+          const safeInfo = computeRobloxSafeName(tr.name, ext, efStr, trIdx, usedNames);
+          const outName = safeInfo.outName;
+          tr.previewOutName = outName;
+          tr.safeChanged = safeInfo.changed;
+          tr.safeReasons = safeInfo.reasons;
 
           tr.blob = blob;
           tr.outUrl = outUrl;
@@ -2185,18 +2848,19 @@
         return (c ^ 0xffffffff) >>> 0;
       }
 
-      async function downloadAllAsZip() {
-        const done = state.tracks.filter((t) => t.status === 'done' && t.blob);
-        if (!done.length) { toast('Convert at least one track first'); return; }
-        toast('Building ZIP for ' + done.length + ' tracks...');
+      async function buildAndDownloadZip(list, zipFilename) {
         const enc = new TextEncoder();
-        const cfgLines = done.map((t) => {
+        refreshAllTrackOutputNames();
+        const cfgLines = list.map((t) => {
           const r = factorOf(t.mode === 'manual' ? t.mp : t.st);
-          return t.outName + '  |  effectSpeed = ' + effOf(r) + '  |  shift = ' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st';
+          return t.outName + '  |  original = ' + t.name + '  |  effectSpeed = ' + effOf(r) + '  |  shift = ' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st';
         });
-        const entries = [{ name: 'NekoDJ_Config.txt', bytes: enc.encode(cfgLines.join('\n') + '\n') }];
-        for (let idx = 0; idx < done.length; idx++) {
-          const tr = done[idx];
+        const entries = [
+          { name: 'song_map.txt', bytes: enc.encode(buildSongMapText(list)) },
+          { name: 'NekoDJ_Config.txt', bytes: enc.encode(cfgLines.join('\n') + '\n') }
+        ];
+        for (let idx = 0; idx < list.length; idx++) {
+          const tr = list[idx];
           entries.push({ name: tr.outName, bytes: new Uint8Array(await tr.blob.arrayBuffer()) });
           if ((idx & 7) === 7) await new Promise((r) => setTimeout(r, 0));
         }
@@ -2226,8 +2890,28 @@
         ev.setUint16(10, entries.length, true); ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
 
         const zipBlob = new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
-        triggerDownload(URL.createObjectURL(zipBlob), 'NomenAudio_NekoDJ_Batch_' + done.length + '.zip', true);
-        toast('Downloaded ZIP (' + done.length + ' tracks + NekoDJ_Config.txt)');
+        triggerDownload(URL.createObjectURL(zipBlob), zipFilename, true);
+      }
+
+      async function downloadAllAsZip() {
+        const done = state.tracks.filter((t) => t.status === 'done' && t.blob);
+        if (!done.length) { toast('Convert at least one track first'); return; }
+        const splitMode = zipSplitSelect && zipSplitSelect.value === 'split10';
+        if (splitMode && done.length > 10) {
+          const totalBatches = Math.ceil(done.length / 10);
+          toast('Splitting ' + done.length + ' tracks into ' + totalBatches + ' Safe Batches (10/ZIP)...');
+          for (let b = 0; b < totalBatches; b++) {
+            const chunk = done.slice(b * 10, (b + 1) * 10);
+            const pad = String(b + 1).padStart(2, '0');
+            await buildAndDownloadZip(chunk, 'NomenAudio_Safe_Batch_' + pad + '_of_' + String(totalBatches).padStart(2, '0') + '.zip');
+            if (b < totalBatches - 1) await new Promise((r) => setTimeout(r, 480));
+          }
+          toast('Downloaded ' + totalBatches + ' safe batch ZIPs + song_map.txt!');
+        } else {
+          toast('Building ZIP for ' + done.length + ' tracks...');
+          await buildAndDownloadZip(done, 'NomenAudio_NekoDJ_Batch_' + done.length + '.zip');
+          toast('Downloaded ZIP (' + done.length + ' tracks + song_map.txt + NekoDJ_Config.txt)');
+        }
       }
 
       function triggerDownload(url, filename, revokeAfter) {
@@ -2253,6 +2937,8 @@
         downloadZipBtn.disabled = done === 0;
         copyAllCfgBtn.disabled = total === 0;
         clearTracksBtn.disabled = total === 0 || state.batchRunning;
+        if (checkRiskBtn) checkRiskBtn.disabled = total === 0 || state.batchRunning;
+        if (state.riskScanned) updateRiskPanelCounts();
       }
 
       function buildJobHTML(tr) {
@@ -2274,6 +2960,20 @@
             <div class="job-id">
               <div class="job-name" title="${escapeHtml(tr.name)}">${escapeHtml(tr.name)}</div>
               <div class="job-sub">${tr.dur > 0 ? fmtTime(tr.dur) + ' → ' + fmtTime(outDur) + ' · ' : ''}${fmtSize(tr.size)} · effectSpeed <b style="color:var(--accent-hi)">${ef}</b> (${sgn(isManual ? tr.mp : tr.st)} st)</div>
+              ${(() => {
+                const expName = tr.outName || tr.previewOutName || '';
+                if (!expName) return '';
+                const pill = tr.safeChanged
+                  ? `<span class="safe-pill fixed" title="${escapeHtml((tr.safeReasons || []).join(' · '))}">ROBLOX-SAFE RENAMED</span>`
+                  : `<span class="safe-pill ok">ROBLOX-SAFE</span>`;
+                return `<div class="safe-export-line" title="Export filename: ${escapeHtml(expName)}">Export: <b>${escapeHtml(expName)}</b>${pill}</div>`;
+              })()}
+              ${tr.riskLevel ? (() => {
+                const badgeText = tr.riskLevel === 'red' ? 'RED · HIGH RISK' : tr.riskLevel === 'yellow' ? 'YELLOW · CAUTION' : 'GREEN · SAFE';
+                const dupPill = tr.isDuplicate ? '<span class="risk-badge dup">DUPLICATE</span>' : (tr.inHistory ? '<span class="risk-badge dup">IN HISTORY</span>' : '');
+                const reasonText = tr.riskReasons && tr.riskReasons.length ? tr.riskReasons.join(' · ') : 'Clean title & metadata';
+                return `<div class="risk-reason-bar"><span class="risk-badge ${tr.riskLevel}">${badgeText}</span>${dupPill}<span class="r-msg ${tr.riskLevel}">${escapeHtml(reasonText)}</span></div>`;
+              })() : ''}
             </div>
             <div class="job-state">${stateLabel}</div>
             <button type="button" class="x-btn" data-action="remove" aria-label="Remove track">✕</button>
@@ -2343,6 +3043,7 @@
                 : `<button type="button" class="btn-sm accent" data-action="convert" ${tr.status === 'converting' ? 'disabled' : ''}>${tr.status === 'converting' ? 'Converting...' : 'Convert'}</button>`
               }
               <button type="button" class="btn-sm ghost" data-action="copy-ef">Copy ${ef}</button>
+              <button type="button" class="btn-sm danger" data-action="blacklist" title="Add this song to your Custom Blacklist">+ Blacklist</button>
             </div>
             ${tr.status === 'done' ? `<span class="font-mono" style="font-size:11.5px;color:var(--dim)">${fmtTime(tr.outDur)} · ${fmtSize(tr.blob.size)} · ${tr.outFmt.toUpperCase()}</span>` : ''}
           </div>
@@ -2350,15 +3051,37 @@
         `;
       }
 
+      function trackClassFor(tr) {
+        const stCls = tr.status === 'converting' ? 'busy' : tr.status === 'done' ? 'done' : tr.status === 'failed' ? 'failed' : '';
+        const rCls = tr.riskLevel ? 'risk-' + tr.riskLevel : '';
+        return ('job ' + stCls + ' ' + rCls).trim();
+      }
+
+      function matchesRiskFilter(tr) {
+        if (!state.riskScanned || state.riskFilter === 'all') return true;
+        if (state.riskFilter === 'dup') return !!(tr.isDuplicate || tr.inHistory);
+        return tr.riskLevel === state.riskFilter;
+      }
+
       function renderTrackList() {
+        refreshAllTrackOutputNames();
         trackListEl.innerHTML = '';
         const frag = document.createDocumentFragment();
+        let shown = 0;
         for (const tr of state.tracks) {
+          if (!matchesRiskFilter(tr)) continue;
+          shown++;
           const el = document.createElement('div');
-          el.className = 'job ' + (tr.status === 'converting' ? 'busy' : tr.status === 'done' ? 'done' : tr.status === 'failed' ? 'failed' : '');
+          el.className = trackClassFor(tr);
           el.dataset.trackId = String(tr.id);
           el.innerHTML = buildJobHTML(tr);
           frag.appendChild(el);
+        }
+        if (state.tracks.length > 0 && shown === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'text-align:center;color:var(--dim);padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:13px;';
+          empty.textContent = 'No tracks in this risk category.';
+          frag.appendChild(empty);
         }
         trackListEl.appendChild(frag);
         updateBatchButtons();
@@ -2368,7 +3091,7 @@
         const tr = state.tracks.find((t) => t.id === id);
         const el = trackListEl.querySelector('[data-track-id="' + id + '"]');
         if (!tr || !el) return;
-        el.className = 'job ' + (tr.status === 'converting' ? 'busy' : tr.status === 'done' ? 'done' : tr.status === 'failed' ? 'failed' : '');
+        el.className = trackClassFor(tr);
         el.innerHTML = buildJobHTML(tr);
       }
 
@@ -2406,6 +3129,14 @@
           convertSingleTrack(tr);
         } else if (act === 'download') {
           if (tr.outUrl) triggerDownload(tr.outUrl, tr.outName, false);
+        } else if (act === 'blacklist') {
+          const term = normalizeSongKey(tr.name) || tr.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+          if (term && !state.blacklist.includes(term)) {
+            state.blacklist.unshift(term);
+            saveBlacklist();
+          }
+          toast('Added "' + term + '" to Custom Blacklist');
+          runRiskCheck(true);
         } else if (act === 'remove') {
           if (curAudioTrackId === id) stopPreview();
           if (tr.srcUrl) URL.revokeObjectURL(tr.srcUrl);
@@ -2574,6 +3305,9 @@
           if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
         }
         state.tracks = [];
+        state.riskScanned = false;
+        state.riskFilter = 'all';
+        riskPanelEl.classList.remove('visible');
         renderTrackList();
         toast('Queue cleared');
       });
@@ -2609,6 +3343,115 @@
 
       document.querySelectorAll('.modal-overlay').forEach((ov) => {
         ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      });
+
+
+      // ---------- Check Risk, Clip Guard & Custom Blacklist Wiring ----------
+      checkRiskBtn.addEventListener('click', () => runRiskCheck(false));
+
+      clipGuardBtn.addEventListener('click', () => {
+        state.clipGuard = !state.clipGuard;
+        clipGuardBtn.classList.toggle('active', state.clipGuard);
+        clipGuardBtn.textContent = 'Clip Guard: ' + (state.clipGuard ? 'ON' : 'OFF');
+        toast('Clip Guard ' + (state.clipGuard ? 'ON (prevents loud/clipping flags)' : 'OFF'));
+      });
+
+      document.querySelectorAll('[data-rfilter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.riskFilter = btn.dataset.rfilter;
+          updateRiskPanelCounts();
+          renderTrackList();
+        });
+      });
+
+      function removeTracksByPredicate(pred, label) {
+        const before = state.tracks.length;
+        state.tracks = state.tracks.filter((tr) => {
+          if (pred(tr)) {
+            if (curAudioTrackId === tr.id) stopPreview();
+            if (tr.srcUrl) URL.revokeObjectURL(tr.srcUrl);
+            if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
+            return false;
+          }
+          return true;
+        });
+        const removed = before - state.tracks.length;
+        if (removed > 0) {
+          state.riskFilter = 'all';
+          runRiskCheck(true);
+          toast('Removed ' + removed + ' ' + label + ' track' + (removed > 1 ? 's' : ''));
+        }
+      }
+
+      $('removeRedBtn').addEventListener('click', () => {
+        removeTracksByPredicate((t) => t.riskLevel === 'red', 'Red High-Risk');
+      });
+      $('removeRedYellowBtn').addEventListener('click', () => {
+        removeTracksByPredicate((t) => t.riskLevel === 'red' || t.riskLevel === 'yellow', 'Red + Yellow');
+      });
+      $('removeDupBtn').addEventListener('click', () => {
+        removeTracksByPredicate((t) => t.isDuplicate || t.inHistory, 'duplicate');
+      });
+      $('sortRiskBtn').addEventListener('click', () => {
+        const order = { red: 0, yellow: 1, green: 2 };
+        state.tracks.sort((a, b) => (order[a.riskLevel] ?? 3) - (order[b.riskLevel] ?? 3));
+        renderTrackList();
+        toast('Sorted tracks: Red -> Yellow -> Green');
+      });
+      $('exportYellowZipBtn').addEventListener('click', async () => {
+        const yellows = state.tracks.filter((t) => t.riskLevel === 'yellow' && t.status === 'done' && t.blob);
+        if (!yellows.length) { toast('Convert Yellow tracks first to export Alt Test ZIP'); return; }
+        toast('Building Alt Test ZIP for ' + yellows.length + ' Yellow tracks...');
+        await buildAndDownloadZip(yellows, 'NomenAudio_Alt_Test_Yellow_' + yellows.length + '.zip');
+        toast('Downloaded Alt Test Yellow ZIP (' + yellows.length + ' tracks)');
+      });
+      $('copyMapBtn').addEventListener('click', () => {
+        if (!state.tracks.length) return;
+        copyText(buildSongMapText(state.tracks), 'song_map.txt (' + state.tracks.length + ' tracks)');
+      });
+
+      function renderBlacklistModal() {
+        const list = $('blList');
+        if (!state.blacklist.length) {
+          list.innerHTML = '<div style="color:var(--dim);font-size:12.5px;padding:10px 0;">No custom blacklisted songs yet.</div>';
+          return;
+        }
+        list.innerHTML = state.blacklist.map((term, idx) =>
+          `<span class="bl-tag">${escapeHtml(term)} <button type="button" data-blrm="${idx}" aria-label="Remove">✕</button></span>`
+        ).join('');
+      }
+
+      $('blBtn').addEventListener('click', () => { renderBlacklistModal(); openModal('blOverlay'); });
+      $('blCloseBtn').addEventListener('click', () => closeModal('blOverlay'));
+      $('blCloseX').addEventListener('click', () => closeModal('blOverlay'));
+      $('blAddBtn').addEventListener('click', () => {
+        const val = $('blInput').value.trim().toLowerCase();
+        if (!val) return;
+        if (!state.blacklist.includes(val)) {
+          state.blacklist.unshift(val);
+          saveBlacklist();
+          renderBlacklistModal();
+          if (state.riskScanned) runRiskCheck(true);
+          toast('Blacklisted "' + val + '"');
+        }
+        $('blInput').value = '';
+      });
+      $('blInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('blAddBtn').click(); });
+      $('blList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-blrm]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.blrm, 10);
+        state.blacklist.splice(idx, 1);
+        saveBlacklist();
+        renderBlacklistModal();
+        if (state.riskScanned) runRiskCheck(true);
+      });
+      $('blResetBtn').addEventListener('click', () => {
+        state.blacklist = DEFAULT_BLACKLIST.slice();
+        saveBlacklist();
+        renderBlacklistModal();
+        if (state.riskScanned) runRiskCheck(true);
+        toast('Blacklist reset to defaults');
       });
 
       loadStorage();
