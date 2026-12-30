@@ -890,12 +890,6 @@
       .console-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .metric-box .m-val { font-size: 17px; }
     }
-  
-    .safe-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
-    .safe-pill.ok{background:rgba(34,197,94,.14);color:var(--green);border:1px solid rgba(34,197,94,.32)}
-    .safe-pill.fixed{background:rgba(245,158,11,.16);color:var(--amber);border:1px solid rgba(245,158,11,.38)}
-    .safe-export-line{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .safe-export-line b{color:var(--text);font-weight:600}
   </style>
 </head>
 <body id="top">
@@ -1018,12 +1012,6 @@
               <option value="4">4× Turbo</option>
               <option value="6">6× Fast</option>
               <option value="8">8× Ultra</option>
-            </select>
-            <span class="field-label">Roblox Name</span>
-            <select id="safeNameSelect" class="select-ctrl" aria-label="Roblox-safe filename mode">
-              <option value="smart" selected>Auto-Safe (Fix Risky Words)</option>
-              <option value="neutral">Max Safe (Audio_Track_01)</option>
-              <option value="original">Original + NekoDJ Tag</option>
             </select>
           </div>
           <div class="batch-group">
@@ -1230,7 +1218,6 @@
       const clearTracksBtn = $('clearTracksBtn');
       const formatSelect = $('formatSelect');
       const concurrencySelect = $('concurrencySelect');
-      const safeNameSelect = $('safeNameSelect');
       const toggleCompactBtn = $('toggleCompactBtn');
       const batchProgressEl = $('batchProgress');
       const bpTitle = $('bpTitle');
@@ -1639,156 +1626,6 @@
       };
       updateEngineBadge('Worker Pool');
       concurrencySelect.addEventListener('change', () => updateEngineBadge('Worker Pool'));
-
-      // ---------- Roblox-Safe Auto-Renamer (prevents filename moderation flags) ----------
-      const ROBLOX_RISKY_WORDS = new Set([
-        // Dating / romance / relationship triggers
-        'love','lover','lovers','lovestory','romantic','romance','dating','date','kiss','kissing',
-        'crush','bf','gf','boyfriend','girlfriend','husband','wife','wedding','shaadi','shadi',
-        'ishq','pyaar','pyar','mohabbat','mahabbat','dil','dilruba','dilnasheen','jaan','jaanu',
-        'sanam','sajna','sajana','mehboob','mashooq','aashiq','aashiqui','bewafa','breakup',
-        'heartbreak','flirt','sexy','hot','sensual','intimate','bedroom','cuddle','hug','marry',
-        'marriage','valentine','couple','couples','bae','baby','babe','darling','sweetheart',
-        'honey','female','male','girl','boy','sad','heart','crush','affair','passion',
-        // Explicit / violence / substance / bypass triggers
-        'fuck','fucking','shit','bitch','ass','dick','pussy','porn','nsfw','xxx','18plus',
-        'explicit','uncensored','nude','naked','drug','drugs','weed','ganja','cocaine','meth',
-        'alcohol','drunk','vodka','whiskey','beer','wine','daaru','sharab','nasha','smoke',
-        'cigarette','vape','gun','guns','shoot','kill','killer','murder','blood','suicide',
-        'die','death','dead','hate','racist','bypass','bypassed','nekodj','nomen','pitched',
-        'nightcore','roblox','discord','youtube','spotify','tiktok','instagram','insta','telegram'
-      ]);
-
-      const NOISE_PHRASES_RE = /\b(official\s*music\s*video|official\s*lyric\s*video|official\s*lyrical\s*video|official\s*video|official\s*audio|official\s*visual\w*|music\s*video|lyric\s*video|lyrical\s*video|full\s*video|full\s*song|audio\s*song|sad\s*hindi\s*love\s*song|hindi\s*wedding\s*song|punjabi\s*sad\s*song|female\s*voice|male\s*voice|unplugged|sped\s*up|speed\s*up|slowed|reverb|nekodj|202\d|1080p|4k|hd|mp3|wav)\b/gi;
-
-      function computeRobloxSafeName(rawName, ext, efStr, trackIndex, usedSet) {
-        const mode = safeNameSelect ? safeNameSelect.value : 'smart';
-        const rawBase = (rawName || 'audio').replace(/\.[^.]+$/, '') || 'audio';
-        const idxPad = String(trackIndex + 1).padStart(2, '0');
-        const extClean = (ext || 'mp3').replace(/^\./, '');
-
-        if (mode === 'original') {
-          let candidate = rawBase + '_nekodj_' + efStr;
-          candidate = ensureUniqueBase(candidate, usedSet);
-          return { outName: candidate + '.' + extClean, changed: false, reasons: [] };
-        }
-
-        if (mode === 'neutral') {
-          let candidate = ensureUniqueBase('Audio_Track_' + idxPad, usedSet);
-          return { outName: candidate + '.' + extClean, changed: true, reasons: ['neutral ID'] };
-        }
-
-        // Smart Auto-Safe mode
-        const reasons = [];
-        let cleaned = rawBase;
-
-        // Strip _nekodj_0.794 style suffixes
-        if (/_?nekodj[_\-\s\d.]*/i.test(cleaned)) {
-          reasons.push('nekodj tag');
-          cleaned = cleaned.replace(/_?nekodj[_\-\s\d.]*/gi, ' ');
-        }
-        // Strip @handles and URLs
-        if (/@\w+|https?:\/\//i.test(cleaned)) {
-          reasons.push('@handle');
-          cleaned = cleaned.replace(/@\w+|https?:\/\/\S+/gi, ' ');
-        }
-        // Remove noise phrases & brackets/pipes metadata
-        const beforeNoise = cleaned;
-        cleaned = cleaned
-          .replace(/[\(\[\{][^)\]\}]*(official|video|audio|lyric|ft\.?|feat\.?|202\d|hd|4k|unplugged|nekodj|sad|love|wedding|voice)[^)\]\}]*[\)\]\}]/gi, ' ')
-          .replace(NOISE_PHRASES_RE, ' ');
-        if (cleaned !== beforeNoise) reasons.push('extra tags');
-
-        // Keep only first segment if pipe-separated YouTube title (e.g., "Aa Sama Le | Sad Hindi Love Song...")
-        if (/[|｜]/.test(cleaned)) {
-          const segs = cleaned.split(/[|｜]/).map((s) => s.trim()).filter(Boolean);
-          if (segs.length > 0) {
-            cleaned = segs[0];
-            reasons.push('trimmed title');
-          }
-        }
-
-        // Remove non-ASCII / emojis / punctuation -> clean words
-        const words = cleaned
-          .replace(/['’]/g, '')
-          .replace(/[^A-Za-z0-9]+/g, ' ')
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
-
-        const safeWords = [];
-        const flaggedWords = [];
-        for (const w of words) {
-          const low = w.toLowerCase();
-          if (ROBLOX_RISKY_WORDS.has(low) || /^18\+?$/.test(low)) {
-            flaggedWords.push(low);
-          } else if (low.length >= 1) {
-            safeWords.push(w.charAt(0).toUpperCase() + w.slice(1));
-          }
-        }
-
-        if (flaggedWords.length) {
-          reasons.push('risky: ' + [...new Set(flaggedWords)].slice(0, 3).join(', '));
-        }
-
-        let baseOut = '';
-        // If risky words were found AND few safe words remain, use a clean neutral Track name
-        if (flaggedWords.length > 0 && safeWords.length < 2) {
-          baseOut = 'Track_' + idxPad + '_Audio';
-        } else if (safeWords.length === 0) {
-          baseOut = 'Track_' + idxPad + '_Audio';
-          reasons.push('neutral fallback');
-        } else {
-          baseOut = safeWords.join('_').slice(0, 40).replace(/_+$/, '');
-          if (baseOut.length < 3) baseOut = 'Track_' + idxPad + '_Audio';
-        }
-
-        baseOut = ensureUniqueBase(baseOut, usedSet);
-        const outName = baseOut + '.' + extClean;
-        const changed = reasons.length > 0 || outName !== (rawBase + '.' + extClean);
-        return { outName, changed, reasons };
-      }
-
-      function ensureUniqueBase(base, usedSet) {
-        if (!usedSet) return base;
-        let cand = base;
-        let n = 2;
-        while (usedSet.has(cand.toLowerCase())) {
-          cand = base + '_' + n;
-          n++;
-        }
-        usedSet.add(cand.toLowerCase());
-        return cand;
-      }
-
-      function refreshAllTrackOutputNames() {
-        const used = new Set();
-        state.tracks.forEach((tr, idx) => {
-          const r = factorOf(tr.mode === 'manual' ? tr.mp : tr.st);
-          const efStr = effOf(r);
-          const ext = tr.outFmt || (tr.fmt === 'mp3' ? 'mp3' : 'wav');
-          const info = computeRobloxSafeName(tr.name, ext, efStr, idx, used);
-          tr.previewOutName = info.outName;
-          tr.safeChanged = info.changed;
-          tr.safeReasons = info.reasons;
-          if (tr.status === 'done') {
-            tr.outName = info.outName;
-            // Sync live session history entry if present
-            for (const [hid, rec] of sessionFiles.entries()) {
-              if (rec.url === tr.outUrl) rec.filename = tr.outName;
-            }
-          }
-        });
-      }
-
-      if (safeNameSelect) {
-        safeNameSelect.addEventListener('change', () => {
-          refreshAllTrackOutputNames();
-          renderTrackList();
-          const label = safeNameSelect.options[safeNameSelect.selectedIndex].text;
-          toast('Roblox naming: ' + label);
-        });
-      }
 
       // Inline Multi-Core Encoder Worker (Zero-Copy Transferables for MP3 192kbps & Fast WAV)
       const WORKER_SRC = `
@@ -2234,17 +2071,8 @@
           if (tr.outUrl) URL.revokeObjectURL(tr.outUrl);
           const outUrl = URL.createObjectURL(blob);
           const efStr = effOf(r);
-          const trIdx = Math.max(0, state.tracks.indexOf(tr));
-          const usedNames = new Set(
-            state.tracks
-              .filter((o) => o !== tr && o.outName)
-              .map((o) => o.outName.replace(/\.[^.]+$/, '').toLowerCase())
-          );
-          const safeInfo = computeRobloxSafeName(tr.name, ext, efStr, trIdx, usedNames);
-          const outName = safeInfo.outName;
-          tr.previewOutName = outName;
-          tr.safeChanged = safeInfo.changed;
-          tr.safeReasons = safeInfo.reasons;
+          const base = tr.name.replace(/\.[^.]+$/, '') || 'audio';
+          const outName = base + '_nekodj_' + efStr + '.' + ext;
 
           tr.blob = blob;
           tr.outUrl = outUrl;
@@ -2362,10 +2190,9 @@
         if (!done.length) { toast('Convert at least one track first'); return; }
         toast('Building ZIP for ' + done.length + ' tracks...');
         const enc = new TextEncoder();
-        refreshAllTrackOutputNames();
         const cfgLines = done.map((t) => {
           const r = factorOf(t.mode === 'manual' ? t.mp : t.st);
-          return t.outName + '  |  original = ' + t.name + '  |  effectSpeed = ' + effOf(r) + '  |  shift = ' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st';
+          return t.outName + '  |  effectSpeed = ' + effOf(r) + '  |  shift = ' + sgn(t.mode === 'manual' ? t.mp : t.st) + ' st';
         });
         const entries = [{ name: 'NekoDJ_Config.txt', bytes: enc.encode(cfgLines.join('\n') + '\n') }];
         for (let idx = 0; idx < done.length; idx++) {
@@ -2447,14 +2274,6 @@
             <div class="job-id">
               <div class="job-name" title="${escapeHtml(tr.name)}">${escapeHtml(tr.name)}</div>
               <div class="job-sub">${tr.dur > 0 ? fmtTime(tr.dur) + ' → ' + fmtTime(outDur) + ' · ' : ''}${fmtSize(tr.size)} · effectSpeed <b style="color:var(--accent-hi)">${ef}</b> (${sgn(isManual ? tr.mp : tr.st)} st)</div>
-              ${(() => {
-                const expName = tr.outName || tr.previewOutName || '';
-                if (!expName) return '';
-                const pill = tr.safeChanged
-                  ? `<span class="safe-pill fixed" title="${escapeHtml((tr.safeReasons || []).join(' · '))}">ROBLOX-SAFE RENAMED</span>`
-                  : `<span class="safe-pill ok">ROBLOX-SAFE</span>`;
-                return `<div class="safe-export-line" title="Export filename: ${escapeHtml(expName)}">Export: <b>${escapeHtml(expName)}</b>${pill}</div>`;
-              })()}
             </div>
             <div class="job-state">${stateLabel}</div>
             <button type="button" class="x-btn" data-action="remove" aria-label="Remove track">✕</button>
@@ -2532,7 +2351,6 @@
       }
 
       function renderTrackList() {
-        refreshAllTrackOutputNames();
         trackListEl.innerHTML = '';
         const frag = document.createDocumentFragment();
         for (const tr of state.tracks) {
